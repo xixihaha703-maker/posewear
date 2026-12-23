@@ -194,8 +194,45 @@
   updateField('#dsAction', activeShot, 'action', 500);
   updateField('#dsNotes', activeShot, 'notes', 1200);
 
+  function refreshCharacterProfiles() {
+    const select = $('#dsCharacterProfile');
+    const profiles = window.PoseWearCharacterBridge?.list?.() || [];
+    select.replaceChildren();
+    const placeholder = document.createElement('option');
+    placeholder.value = ''; placeholder.textContent = profiles.length ? '选择已保存角色档案…' : '角色档案库暂无资料';
+    select.append(placeholder);
+    profiles.forEach(profile => {
+      const option = document.createElement('option');
+      option.value = profile.id;
+      option.textContent = profile.name + (profile.category ? ' · ' + profile.category : '');
+      select.append(option);
+    });
+  }
+  $('#dsLoadCharacterProfile').addEventListener('click', () => {
+    const profiles = window.PoseWearCharacterBridge?.list?.() || [];
+    const profile = profiles.find(item => item.id === $('#dsCharacterProfile').value);
+    if (!profile) {
+      $('#dsSaveState').textContent = '请先选择一个已保存的角色档案';
+      return;
+    }
+    const character = activeProject().character;
+    character.name = profile.name || '';
+    character.identity = [
+      profile.age && profile.age + ' 岁成年角色',
+      profile.height && '身高 ' + profile.height,
+      profile.brief,
+      profile.hair && '发型：' + profile.hair,
+    ].filter(Boolean).join('；').slice(0, 900);
+    const palette = String(profile.brief || '').match(/配色：([^。；]+)/);
+    if (palette) character.palette = palette[1].slice(0, 240);
+    renderEditor();
+    scheduleSave();
+    $('#dsSaveState').textContent = '角色档案已载入项目连续性圣经';
+  });
+
   function open() {
     root.hidden = false;
+    refreshCharacterProfiles();
     renderEditor();
     $('#dsProjectName').focus();
   }
