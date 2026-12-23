@@ -953,6 +953,20 @@
     "将清空参考素材、便签和预览结果，并删除手动编辑的提示词、补充要求和负向提示词。此操作无法撤销。已保存的生成记录不受影响。": ["This clears references, notes and previews and deletes your prompt edits, additional instructions and negative prompt. You can’t undo this. Saved history won’t be affected.","参考素材、付箋、プレビュー、手動で編集したプロンプト、追加の指定、ネガティブプロンプトを削除します。この操作は取り消せません。保存済みの生成履歴は残ります。","Thao tác này sẽ xóa tư liệu tham chiếu, ghi chú, bản xem trước, prompt đã chỉnh sửa, yêu cầu bổ sung và prompt phủ định. Bạn không thể hoàn tác. Lịch sử đã lưu vẫn được giữ lại.","Referanslar, notlar, önizlemeler, düzenlediğiniz istem, ek talimatlar ve negatif istem silinecek. Bu işlem geri alınamaz. Kayıtlı geçmiş korunur."],
     "确认清除": ["Clear canvas","クリアする","Xác nhận xóa","Temizle"],
     "已清除画布": ["Canvas cleared","キャンバスをクリアしました","Đã xóa bảng vẽ","Tuval temizlendi"],
+    "角色档案库": ["Character library","キャラクターライブラリ","Thư viện nhân vật","Karakter kitaplığı"],
+    "导入 JSON": ["Import JSON","JSON をインポート","Nhập JSON","JSON içe aktar"],
+    "导出备份": ["Export backup","バックアップを書き出す","Xuất bản sao lưu","Yedeği dışa aktar"],
+    "清除当前角色": ["Clear active character","現在のキャラクターを解除","Xóa nhân vật hiện tại","Etkin karakteri temizle"],
+    "收起": ["Close","閉じる","Thu gọn","Kapat"],
+    "搜索姓名、穿搭、标签…": ["Search name, outfit or tags…","名前・コーデ・タグを検索…","Tìm tên, trang phục hoặc thẻ…","Ad, kıyafet veya etiket ara…"],
+    "全部分类": ["All categories","すべてのカテゴリ","Tất cả danh mục","Tüm kategoriler"],
+    "用于创作": ["Use in studio","スタジオで使用","Dùng trong studio","Stüdyoda kullan"],
+    "删除": ["Delete","削除","Xóa","Sil"],
+    "还没有角色档案，点击「导入 JSON」添加角色资料。": ["No character profiles yet. Import a JSON file to add profiles.","キャラクター情報はまだありません。JSON をインポートしてください。","Chưa có hồ sơ nhân vật. Hãy nhập tệp JSON để thêm.","Henüz karakter profili yok. Profil eklemek için JSON içe aktarın."],
+    "没有匹配的角色，请调整搜索或分类。": ["No matching characters. Adjust your search or category.","一致するキャラクターがありません。検索条件を変更してください。","Không tìm thấy nhân vật phù hợp. Hãy điều chỉnh tìm kiếm hoặc danh mục.","Eşleşen karakter yok. Aramanızı veya kategoriyi değiştirin."],
+    "角色资料只保存在当前浏览器；不会自动上传到服务器。已知未满 18 岁的档案不会导入。": ["Profiles stay in this browser and are never uploaded automatically. Profiles known to be under 18 are excluded.","プロフィールはこのブラウザー内にのみ保存され、自動アップロードされません。18 歳未満と判明したプロフィールは除外されます。","Hồ sơ chỉ được lưu trong trình duyệt này và không tự động tải lên máy chủ. Hồ sơ được xác định dưới 18 tuổi sẽ bị loại.","Profiller yalnızca bu tarayıcıda saklanır ve otomatik yüklenmez. 18 yaşından küçük olduğu bilinen profiller içe aktarılmaz."],
+    "已恢复默认人物设定": ["Default character restored","デフォルトの人物設定に戻しました","Đã khôi phục nhân vật mặc định","Varsayılan karakter geri yüklendi"],
+    "已导出 ": ["Exported ","書き出しました：","Đã xuất ","Dışa aktarıldı: "],
   };
 
   const formats = [
