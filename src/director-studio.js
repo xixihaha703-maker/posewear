@@ -58,6 +58,7 @@
     if (!p || !scene || !shot) return '';
     const lines = [
       'DIRECTOR SHOT BRIEF / 导演镜头指令',
+      '项目名称：' + p.name,
       p.brief && '项目基调：' + p.brief,
       p.character.name && '人物身份：' + p.character.name,
       p.character.identity && '人物一致性：' + p.character.identity,
