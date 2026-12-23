@@ -20,6 +20,10 @@
 | [`depth-controlnet-api.json`](comfyui/depth-controlnet-api.json) | 1 张 | 搭配衣姿**深度姿势库**使用 ControlNet Depth 控图，核显或中小显存也更稳。 |
 | [`multi-ref-qwen-edit-api.json`](comfyui/multi-ref-qwen-edit-api.json) | 3 张 | 人物 + 服装 + 姿势三图联动，基于 ComfyUI 原生 `TextEncodeQwenImageEditPlus`（Qwen-Image-Edit 2509 / 2511）。 |
 
+**Qwen 三图工作流的素材顺序与数量：** 工作台按「人物 → 服装 → 姿势 → 表情 → 其他素材」上传参考图。该模板严格要求恰好 3 张，因此请分别选择 1 张人物、1 张服装、1 张姿势，不要同时加入表情或其他参考素材。除数量外，工作流还会校验语义角色：人物槽只接收人物参考、服装槽只接收服装参考、姿势槽只接收姿势参考；缺少角色信息或顺序不匹配时，会在上传前拒绝请求（HTTP 422），避免素材串位。若需多张人物/服装细节图，请改用支持相应数量的自定义工作流。
+
+自定义工作流可在对应 `LoadImage` 节点的 `_meta.role` 中声明 `person`、`garment`、`pose`、`expression`、`hair` 或 `scene`。只有声明角色的工作流才启用语义校验；未声明角色的旧版自定义工作流继续按编号槽位工作。
+
 若要使用上述模板或自己的多图工作流，请替换模板中的模型文件名（或按下表在 ComfyUI 中设置节点标题并导出 API JSON），再重新启动 PoseWear：
 
 ```sh
@@ -27,6 +31,16 @@ POSEWEAR_LOCAL_ENGINE=comfyui \
 POSEWEAR_COMFY_WORKFLOW=/absolute/path/to/workflow-api.json \
 npm start
 ```
+
+Windows PowerShell（在 PoseWear 仓库根目录执行）：
+
+```powershell
+$env:POSEWEAR_LOCAL_ENGINE = "comfyui"
+$env:POSEWEAR_COMFY_WORKFLOW = (Resolve-Path ".\docs\comfyui\multi-ref-qwen-edit-api.json").Path
+npm start
+```
+
+关闭终端后，这两个环境变量会自动失效；如需长期使用，可将其配置到自己的启动脚本中。
 
 | 节点标题 | 工作台如何使用 |
 | --- | --- |

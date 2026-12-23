@@ -449,6 +449,12 @@
             : `Subject: ${(state.char === 'custom' ? state.charTxt : ch[2]) || ch[2] || 'an adult model'}. Always an adult with adult proportions.`
         );
       }
+      const splitSeries = state.bm === 'each' && state.poses.length > ps.length;
+      if (splitSeries) {
+        lines.push(en
+          ? 'Series continuity lock: every output in this batch must depict the same adult person and the same styling. Keep facial identity, age appearance, skin tone, body proportions, hairstyle, outfit, accessories, color palette and scene lighting consistent. Change only the pose and the camera framing required by the current shot. Never swap the person, redesign the outfit or combine separate shots into a collage.'
+          : '系列连续性锁定：本批次每张成图都必须是同一位成年人物、同一套造型的不同镜头。严格统一面部身份、年龄感、肤色、身材比例、发型、服装、配饰、整体配色与场景光线；只根据当前镜头要求改变姿势、景别和机位。禁止换人、换脸、换装，也不要把多个镜头拼成拼图。');
+      }
       if (G) {
         const garmentText = garmentItems.length
           ? ': ' + garmentItems.map(x => x.en.replace(/^[^,]*outfit,\s*/, '')).join('; ')
@@ -483,6 +489,12 @@
             ? `人物：照片中的${P > 1 ? '同一位人物' : '人'}。严格保留其面部、身份特征、${hasHairRef ? '' : '发型、'}肤色与身材比例，必须一眼认出是同一位成年人。`
             : `人物：${(state.char === 'custom' ? state.charTxt : ch[3]) || ch[3] || '一位成年模特'}。始终为成年人比例。`
         );
+      }
+      const splitSeries = state.bm === 'each' && state.poses.length > ps.length;
+      if (splitSeries) {
+        lines.push(en
+          ? 'Series continuity lock: every output in this batch must depict the same adult person and the same styling. Keep facial identity, age appearance, skin tone, body proportions, hairstyle, outfit, accessories, color palette and scene lighting consistent. Change only the pose and the camera framing required by the current shot. Never swap the person, redesign the outfit or combine separate shots into a collage.'
+          : '系列连续性锁定：本批次每张成图都必须是同一位成年人物、同一套造型的不同镜头。严格统一面部身份、年龄感、肤色、身材比例、发型、服装、配饰、整体配色与场景光线；只根据当前镜头要求改变姿势、景别和机位。禁止换人、换脸、换装，也不要把多个镜头拼成拼图。');
       }
       if (G) {
         const garmentText = garmentItems.length
@@ -2480,6 +2492,13 @@
         track(task, 'running');
         try {
           const items = [...batch.persons, ...batch.garments, ...job.set, ...batch.exprs, ...batch.extraRefs];
+          const imageRoles = [
+            ...batch.persons.map(() => 'person'),
+            ...batch.garments.map(() => 'garment'),
+            ...job.set.map(() => 'pose'),
+            ...batch.exprs.map(() => 'expression'),
+            ...batch.extraRefs.map(refType),
+          ];
           const imgs = await Promise.all(items.map(imageFor));
           signal.throwIfAborted();
           stage(entry.total > 1 ? `模型正在绘制… 共 ${entry.total} 张` : '模型正在绘制…');
@@ -2496,6 +2515,7 @@
             result = await generateImage({
               resumeTaskId: taskId,
               images: imgs,
+              imageRoles,
               prompt: job.prompt,
               signal: request.signal,
               ratio: batch.ar,
@@ -3182,6 +3202,8 @@
     return {
       mode: W.mode,
       personMode: W.personMode,
+      char: W.char,
+      charTxt: W.charTxt,
       style: W.style,
       shot: W.shot,
       ar: $('#wbAR').value,
@@ -3223,6 +3245,10 @@
     autoMode = false;
     W.mode = recipe.mode === 'tryon' ? 'tryon' : 'gen';
     W.personMode = recipe.personMode === 'group' ? 'group' : 'same';
+    W.char = CHARS.some(c => c[0] === recipe.char) ? recipe.char : 'asia';
+    W.charTxt = typeof recipe.charTxt === 'string' ? recipe.charTxt.slice(0, 2800) : '';
+    SV('wbChar', W.char);
+    SV('wbCharTxt', W.charTxt);
     W.style = STYLES.some(s => s[0] === recipe.style) ? recipe.style : 'keep';
     W.shot = Object.hasOwn(SHOTS, recipe.shot) ? recipe.shot : 'auto';
     W.pl = recipe.pl === 'zh' ? 'zh' : 'en';
@@ -3312,6 +3338,67 @@
 
   window.WB = {
     copyStudioBrief,
+    setCharacterProfile(profile) {
+      if (!profile || typeof profile !== 'object') return false;
+      if (W.persons.length) {
+        toast('请先移除已选人物照片，再载入角色档案');
+        return false;
+      }
+      const name = String(profile.name || '').trim().slice(0, 80);
+      const meta = [
+        profile.age && String(profile.age).trim() + ' 岁成年人',
+        profile.height && '身高 ' + String(profile.height).trim(),
+        profile.style && '画风 ' + String(profile.style).trim(),
+        profile.category && '角色分类 ' + String(profile.category).trim(),
+      ].filter(Boolean).join('；');
+      const brief = [meta, String(profile.brief || profile.title || '').trim()]
+        .filter(Boolean).join('；').slice(0, 2600);
+      if (!name || !brief) {
+        toast('该角色档案缺少可用的人物描述');
+        return false;
+      }
+      W.char = 'custom';
+      W.charTxt = [name, brief].filter(Boolean).join('：').slice(0, 2800);
+      SV('wbChar', W.char);
+      SV('wbCharTxt', W.charTxt);
+      W.mode = 'gen';
+      autoMode = false;
+      reprompt(true);
+      saveDraft();
+      render();
+      updateStart();
+      return true;
+    },
+    applyDirectorShot(directorPrompt) {
+      if (W.busy) {
+        toast('当前正在生成，请等待任务结束后再应用导演镜头');
+        return false;
+      }
+      const brief = String(directorPrompt || '').trim().slice(0, 6000);
+      if (!brief) return false;
+      const currentAuto = compose();
+      const current = $('#wbPrompt').value.trim();
+      const base = W.dirty ? current : currentAuto;
+      $('#wbPrompt').value = [base, brief].filter(Boolean).join('\n\n').slice(0, 9000);
+      W.autoPrompt = currentAuto;
+      W.dirty = true;
+      saveDraft();
+      updateStart();
+      toast('导演镜头指令已加入生图提示词');
+      return true;
+    },
+    clearCharacterProfile() {
+      W.char = 'asia';
+      W.charTxt = '';
+      SV('wbChar', W.char);
+      SV('wbCharTxt', '');
+      autoMode = false;
+      reprompt(true);
+      saveDraft();
+      render();
+      updateStart();
+      return true;
+    },
     async show() {
       try {
         await init();

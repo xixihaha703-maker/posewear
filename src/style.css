@@ -9170,3 +9170,118 @@ a.hlb-ref:hover {
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Director Studio — project, scene and shot direction workspace */
+#directorStudio[hidden]{display:none!important}
+#directorStudio{position:fixed;inset:0;z-index:1200;background:rgba(8,10,16,.68);backdrop-filter:blur(12px);display:grid;place-items:center;padding:clamp(8px,2vw,28px);color:var(--tx);font:inherit}
+.ds-shell{width:min(1600px,100%);height:min(940px,100%);min-height:0;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);border:1px solid var(--line2);border-radius:20px;box-shadow:0 28px 100px rgba(0,0,0,.34)}
+.ds-header{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:17px 22px;border-bottom:1px solid var(--line);background:var(--bg2)}
+.ds-brand h2{font-size:19px;line-height:1.25;margin:3px 0 0;letter-spacing:-.035em}
+.ds-brand h2 small{font-size:12px;font-weight:500;color:var(--tx2);letter-spacing:0;margin-left:8px}
+.ds-kicker{font-size:9px;font-weight:800;letter-spacing:.16em;color:var(--tx2)}
+.ds-head-actions{display:flex;align-items:center;gap:8px}
+#dsSaveState{font-size:11px;color:var(--tx2);margin-right:8px}
+.ds-projectbar{display:grid;grid-template-columns:minmax(150px,.8fr) auto minmax(170px,1fr) minmax(240px,2fr);gap:10px;align-items:end;padding:13px 18px;border-bottom:1px solid var(--line);background:var(--bg)}
+.ds-projectbar label,.ds-form-grid label,.ds-continuity label{display:flex;flex-direction:column;gap:5px;min-width:0;font-size:11px;font-weight:650;color:var(--tx2)}
+#directorStudio input,#directorStudio textarea,#directorStudio select{width:100%;min-width:0;box-sizing:border-box;border:1px solid var(--line2);border-radius:9px;background:var(--bg2);color:var(--tx);font:inherit;font-size:12px;padding:9px 10px;outline:none}
+#directorStudio input:focus,#directorStudio textarea:focus,#directorStudio select:focus{border-color:var(--tx2);box-shadow:0 0 0 3px color-mix(in srgb,var(--tx) 9%,transparent)}
+#directorStudio textarea{resize:vertical;line-height:1.55}
+.ds-project-name input{font-weight:650}
+.ds-layout{display:grid;grid-template-columns:220px minmax(0,1fr) 310px;gap:0;flex:1;min-height:0;overflow:hidden}
+.ds-sidebar{display:flex;flex-direction:column;min-height:0;padding:16px 12px;border-right:1px solid var(--line);background:var(--bg2)}
+.ds-nav-section{display:flex;flex-direction:column;gap:8px;min-height:0}
+.ds-shot-nav{margin-top:20px;flex:1}
+.ds-section-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 5px;font-size:12px}
+.ds-section-head span{font-size:10px;color:var(--tx2);font-weight:500}
+.ds-list{display:flex;flex-direction:column;gap:5px;max-height:28vh;overflow:auto}
+.ds-shot-nav .ds-list{max-height:none;flex:1}
+.ds-list-item{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;text-align:left;padding:9px 10px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--tx);font:inherit;font-size:11px;cursor:pointer}
+.ds-list-item:hover{background:var(--bg)}
+.ds-list-item.is-active{background:var(--bg);border-color:var(--line2);box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.ds-list-item small{font-size:9px;color:var(--tx2)}
+.ds-add{width:100%;border:1px dashed var(--line2);border-radius:9px;background:transparent;color:var(--tx2);padding:8px;font:inherit;font-size:11px;cursor:pointer}
+.ds-add:hover{border-color:var(--tx2);color:var(--tx)}
+.ds-nav-foot{display:flex;gap:6px;margin-top:14px}
+.ds-nav-foot button{flex:1;min-width:0;padding-inline:5px}
+.ds-main{min-height:0;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:14px}
+.ds-editor-card{border:1px solid var(--line);border-radius:13px;padding:15px;background:var(--bg)}
+.ds-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.ds-card-head h3{margin:2px 0 0;font-size:15px;letter-spacing:-.02em}
+.ds-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ds-form-grid .ds-wide{grid-column:1/-1}
+.ds-continuity{min-height:0;overflow:auto;padding:18px 14px;border-left:1px solid var(--line);background:var(--bg2)}
+.ds-continuity .ds-editor-card{padding:13px}
+.ds-continuity label{margin-top:12px}
+.ds-hint{font-size:10px;line-height:1.6;color:var(--tx2);margin:-4px 0 10px}
+.ds-lock-mark{font-size:9px;font-weight:800;letter-spacing:.12em;padding:5px 7px;border:1px solid var(--line2);border-radius:6px;color:var(--tx2)}
+.ds-continuity-note{margin-top:12px;padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.ds-continuity-note b{font-size:11px}
+.ds-continuity-note p{font-size:10px;line-height:1.65;color:var(--tx2);margin:5px 0 0}
+.ds-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 18px;border-top:1px solid var(--line);background:var(--bg2)}
+.ds-footer>span{font-size:10px;color:var(--tx2)}
+.ds-footer>div{display:flex;align-items:center;gap:8px}
+#wbDirectorOpen{font-weight:700;letter-spacing:.01em}
+@media(max-width:1050px){
+ .ds-layout{grid-template-columns:185px minmax(0,1fr)}
+ .ds-continuity{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,.6fr);gap:12px;overflow:visible}
+ .ds-continuity-note{align-self:start}
+ .ds-shell{overflow:auto}
+}
+@media(max-width:700px){
+ #directorStudio{padding:0;place-items:stretch}
+ .ds-shell{height:100%;width:100%;border-radius:0;border:0}
+ .ds-header{padding:12px;align-items:flex-start}
+ .ds-brand h2{font-size:16px}
+ .ds-brand h2 small{display:block;margin:3px 0 0}
+ .ds-head-actions{gap:5px;flex-wrap:wrap;justify-content:flex-end}
+ #dsSaveState{width:100%;text-align:right;margin:0;font-size:9px}
+ .ds-projectbar{grid-template-columns:1fr auto;padding:10px}
+ .ds-project-name,.ds-project-brief{grid-column:1/-1}
+ .ds-layout{display:flex;flex-direction:column;overflow:auto}
+ .ds-sidebar{border-right:0;border-bottom:1px solid var(--line);padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ .ds-shot-nav{margin:0}
+ .ds-list{max-height:112px}
+ .ds-nav-foot{grid-column:1/-1;margin:0}
+ .ds-main{overflow:visible;padding:10px}
+ .ds-continuity{display:block;padding:10px;border-left:0}
+ .ds-continuity-note{margin-top:10px}
+ .ds-footer{align-items:stretch;flex-direction:column;padding:10px}
+ .ds-footer>div{display:flex}
+ .ds-footer>div button:last-child{flex:1}
+}
+@media(prefers-reduced-motion:no-preference){
+ .ds-shell{animation:ds-in .18s ease-out}
+ @keyframes ds-in{from{opacity:.7;transform:translateY(8px) scale(.995)}to{opacity:1;transform:none}}
+}
+
+.ds-profile-load{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-top:8px}
+.ds-profile-load select{font-size:10px;padding:7px 26px 7px 8px}
+.ds-profile-load button{font-size:10px;padding:6px 10px}
+
+/* Director Studio — visual storyboard timeline */
+.ds-storyboard-card{padding:13px 14px;min-width:0}
+.ds-board-summary{font-size:10px;color:var(--tx2);white-space:nowrap}
+.ds-storyboard{display:flex;flex-direction:column;gap:12px;min-width:0}
+.ds-story-group{min-width:0}
+.ds-story-group-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:7px}
+.ds-story-group-head b{font-size:11px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ds-story-group-head small{font-size:9px;color:var(--mu);white-space:nowrap}
+.ds-story-strip{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin}
+.ds-story-card{display:flex;flex-direction:column;flex:0 0 190px;min-width:0;min-height:142px;border:1px solid var(--line2);border-radius:11px;background:var(--bg2);overflow:hidden;transition:border-color .16s,box-shadow .16s}
+.ds-story-card.is-active{border-color:var(--ac);box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 12%,transparent)}
+.ds-story-select{display:flex;flex:1;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:5px;width:100%;padding:11px 11px 8px;border-radius:0;background:transparent;text-align:left;white-space:normal}
+.ds-story-select:hover{background:var(--sf)}
+.ds-story-number{font-size:8px;letter-spacing:.09em;font-weight:800;color:var(--mu)}
+.ds-story-select strong{font-size:12px;line-height:1.35;max-width:100%;overflow-wrap:anywhere}
+.ds-story-meta{font-size:9px;color:var(--tx2);line-height:1.4}
+.ds-story-description{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:28px;font-size:9px;line-height:1.5;color:var(--mu)}
+.ds-story-actions{display:flex;justify-content:flex-end;gap:3px;padding:0 7px 7px}
+.ds-story-move{width:25px;height:24px;padding:0;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--tx2);font-size:13px}
+.ds-story-move:disabled{opacity:.25}
+@media(max-width:700px){.ds-storyboard-card{padding:11px}.ds-story-card{flex-basis:168px;min-height:136px}.ds-board-summary{font-size:9px}}
+
+/* Director Studio — prompt pack export */
+.ds-board-tools{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+.ds-board-tools button{white-space:nowrap}
+@media(max-width:480px){.ds-board-tools{gap:6px}.ds-board-tools button{font-size:10px;padding:6px 8px}}

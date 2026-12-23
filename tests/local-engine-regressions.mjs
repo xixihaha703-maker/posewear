@@ -6,6 +6,7 @@ import { localEngine, localRequest } from '../scripts/local-engine.mjs';
 
 const bytes=await readFile(new URL('./fixtures/mk1.png',import.meta.url));
 const events=[];
+const uploadedReferences=[];
 const models = ['base.safetensors','服饰/portrait v2.safetensors'];
 let listed = models, submittedGraph;
 const server=http.createServer(async(req,res)=>{
@@ -18,8 +19,11 @@ const server=http.createServer(async(req,res)=>{
   if(req.url==='/upload/image'||req.url==='/v1/images/edits'){
     const form=await new Response(Readable.toWeb(req),{headers:req.headers}).formData();
     if(req.url==='/upload/image'){
-      assert.deepEqual(Buffer.from(await form.get('image').arrayBuffer()),bytes);
-      return json({name:'loaded.jpg',subfolder:'input-folder'});
+      const file=form.get('image');
+      uploadedReferences.push(Buffer.from(await file.arrayBuffer()));
+      const index=Number(file.name.match(/-(\d+)\.jpg$/)?.[1]);
+      assert.ok(index>=1,'ComfyUI upload filename includes its reference slot');
+      return json({name:'loaded-'+index+'.jpg',subfolder:'input-folder'});
     }
     assert.equal(form.get('prompt'),'reference test');
     for (const file of form.getAll('image[]'))assert.deepEqual(Buffer.from(await file.arrayBuffer()),bytes);
@@ -37,7 +41,7 @@ const server=http.createServer(async(req,res)=>{
     const promptNode = Object.values(prompt).find(n => n._meta?.title === 'PoseWear Prompt');
     assert.equal(promptNode.inputs.text ?? promptNode.inputs.prompt, 'reference test');
     const imageNodes = Object.values(prompt).filter(n => /^PoseWear Image \d+$/.test(n._meta?.title));
-    assert.ok(imageNodes.every(n => n.inputs.image === 'input-folder/loaded.jpg'));
+    assert.ok(imageNodes.every((n,i) => n.inputs.image === 'input-folder/loaded-'+(i+1)+'.jpg'));
     return json({prompt_id:'job-'+outputId});
   }
   if(req.url.startsWith('/history/job-')){
@@ -51,11 +55,14 @@ const server=http.createServer(async(req,res)=>{
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const origin='http://127.0.0.1:'+server.address().port;
 const preview='http://127.0.0.1:8787';
-const request=(engine,method,refs=0,checkpoint,size)=>{
+const request=(engine,method,refs=0,checkpoint,size,referenceData=[],referenceRoles=[])=>{
   const form=new FormData();form.set('prompt','reference test');
   if(checkpoint!==undefined)form.set('checkpoint',checkpoint);
   if(size!==undefined)form.set('size',size);
-  for(let i=0;i<refs;i++)form.append('image[]',new Blob([bytes],{type:'image/png'}),'reference.png');
+  for(let i=0;i<refs;i++){
+    form.append('image[]',new Blob([referenceData[i] || bytes],{type:'image/png'}),'reference-'+(i+1)+'.png');
+    if(referenceRoles[i])form.append('reference_roles[]',referenceRoles[i]);
+  }
   return localRequest(engine,new Request(preview+'/api/local/'+(method==='GET'?'status':'generate'),{
     method,headers:{origin:preview,'x-posewear-local':'1'},body:method==='POST'?form:undefined}));
 };
@@ -128,12 +135,28 @@ try{
   const qwenEngine=localEngine({POSEWEAR_LOCAL_ENGINE:'comfyui',POSEWEAR_LOCAL_URL:origin,
     POSEWEAR_COMFY_WORKFLOW:new URL('../docs/comfyui/multi-ref-qwen-edit-api.json',import.meta.url)});
   assert.equal((await request(qwenEngine,'POST',2)).status,502,'3-ref workflow should reject 2 references');
-  const qwenImg=await request(qwenEngine,'POST',3,undefined,'1024x1536');
+  const qwenRefs=[Buffer.from('person-reference'),Buffer.from('garment-reference'),Buffer.from('pose-reference')];
+  const qwenRoles=['person','garment','pose'];
+  const beforeRoleMismatch=events.length;
+  assert.equal((await request(qwenEngine,'POST',3,undefined,'1024x1536',qwenRefs)).status,422,
+    'role-aware workflow rejects missing reference role metadata');
+  assert.equal((await request(qwenEngine,'POST',3,undefined,'1024x1536',qwenRefs,['garment','person','pose'])).status,422,
+    'Qwen workflow rejects semantically misordered references');
+  assert.equal(events.length,beforeRoleMismatch,'missing or mismatched roles must be rejected before uploading any image');
+  const uploadStart=uploadedReferences.length;
+  const qwenImg=await request(qwenEngine,'POST',3,undefined,'1024x1536',qwenRefs,qwenRoles);
   assert.equal(qwenImg.status,200);
   assert.equal(submittedGraph['8'].inputs.prompt,'reference test');
   assert.equal(submittedGraph['10'].inputs.width,1024);
   assert.equal(submittedGraph['10'].inputs.height,1536);
-  console.log('PASS bundled ComfyUI depth ControlNet and 3-ref Qwen-Image-Edit templates');
+  assert.deepEqual(uploadedReferences.slice(uploadStart),qwenRefs,
+    'Qwen reference uploads preserve person → garment → pose order');
+  assert.deepEqual(
+    ['5','6','7'].map(id=>submittedGraph[id].inputs.image),
+    ['input-folder/loaded-1.jpg','input-folder/loaded-2.jpg','input-folder/loaded-3.jpg'],
+    'Qwen image slots are mapped in numbered reference order',
+  );
+  console.log('PASS bundled ComfyUI depth ControlNet and ordered 3-ref Qwen-Image-Edit template');
   assert.equal((await request(null,'GET')).status,404);
 }finally{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
 const unavailable=await request(preset,'GET');
