@@ -30,6 +30,16 @@ POSEWEAR_COMFY_WORKFLOW=/absolute/path/to/workflow-api.json \
 npm start
 ```
 
+Windows PowerShell（在 PoseWear 仓库根目录执行）：
+
+```powershell
+$env:POSEWEAR_LOCAL_ENGINE = "comfyui"
+$env:POSEWEAR_COMFY_WORKFLOW = (Resolve-Path ".\docs\comfyui\multi-ref-qwen-edit-api.json").Path
+npm start
+```
+
+关闭终端后，这两个环境变量会自动失效；如需长期使用，可将其配置到自己的启动脚本中。
+
 | 节点标题 | 工作台如何使用 |
 | --- | --- |
 | `PoseWear Prompt` | 把最终提示词写入该节点的 `text`（如 `CLIPTextEncode`）或 `prompt`（如 `TextEncodeQwenImageEditPlus`）输入。 |
