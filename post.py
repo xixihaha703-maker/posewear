@@ -30,6 +30,7 @@ CLIENT_FILES = [
     'canvas.js',
     'studio-styles.webp',
     'studio.js',
+    'director-studio.js',
     'history.js',
 ]
 
