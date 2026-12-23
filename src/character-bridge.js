@@ -49,6 +49,29 @@
     };
   }
 
+  function mergeProfiles(current, incoming) {
+    const map = new Map((Array.isArray(current) ? current : []).map(item => [item.id + ':' + item.name, item]));
+    let added = 0;
+    let updated = 0;
+    let rejected = 0;
+    const accepted = [];
+    const batch = Array.isArray(incoming) ? incoming : [];
+    batch.slice(0, 1000).forEach((raw, i) => {
+      const item = normalize(raw, i);
+      if (!item) { rejected++; return; }
+      const key = item.id + ':' + item.name;
+      if (map.has(key)) updated++;
+      else added++;
+      map.delete(key);
+      map.set(key, { ...item, id: key });
+      accepted.push(item);
+    });
+    rejected += Math.max(0, batch.length - 1000);
+    const all = [...map.values()];
+    const items = all.slice(-100);
+    return { items, added, updated, rejected, dropped: all.length - items.length, accepted };
+  }
+
   function ensureUI() {
     const box = $('recipeBox');
     const footer = box?.querySelector('.cfg-f');
@@ -116,31 +139,19 @@
         const parsed = JSON.parse(await file.text());
         const incoming = Array.isArray(parsed) ? parsed : (parsed.characters || parsed.items || parsed.data);
         if (!Array.isArray(incoming)) throw Error('schema');
-        const current = read();
-        const map = new Map(current.map(x => [x.id + ':' + x.name, x]));
-        let added = 0;
-        let updated = 0;
-        let rejected = 0;
-        const accepted = [];
-        incoming.slice(0, 1000).forEach((raw, i) => {
-          const item = normalize(raw, i);
-          if (!item) { rejected++; return; }
-          const key = item.id + ':' + item.name;
-          if (map.has(key)) updated++;
-          else added++;
-          map.set(key, { ...item, id: key });
-          accepted.push(item);
-        });
-        const sample = accepted.slice(0, 8).map(x => x.name).join('、');
-        const preview = '导入预览\\n\\n识别到 ' + incoming.length + ' 条记录。\\n可用：' + accepted.length +
-          ' 条（新增 ' + added + '，更新 ' + updated + '）。\\n跳过：' + rejected +
-          ' 条无效或未成年档案。\\n\\n角色示例：' + (sample || '无') +
-          (accepted.length > 8 ? ' 等' : '') + '\\n\\n确认保存到本机角色档案库？';
-        if (!accepted.length || !window.confirm(preview)) return;
-        write([...map.values()].slice(-100));
+        const result = mergeProfiles(read(), incoming);
+        const sample = result.accepted.slice(0, 8).map(x => x.name).join('、');
+        const preview = '导入预览\n\n识别到 ' + incoming.length + ' 条记录。\n可用：' +
+          result.accepted.length + ' 条（新增 ' + result.added + '，更新 ' + result.updated +
+          '）。\n跳过：' + result.rejected + ' 条无效、未成年或超出单次上限的档案。\n本次保存后档案库共 ' +
+          result.items.length + ' 条。' + (result.dropped ? '\n因最多保存 100 条，将移除最早的 ' + result.dropped + ' 条档案。' : '') +
+          '\n\n角色示例：' + (sample || '无') + (result.accepted.length > 8 ? ' 等' : '') +
+          '\n\n确认保存到本机角色档案库？';
+        if (!result.accepted.length || !window.confirm(preview)) return;
+        write(result.items);
         $('pwCharacterProfiles').hidden = false;
         render();
-        window.APP?.toast('导入完成：新增 ' + added + ' 个，更新 ' + updated + ' 个，跳过 ' + rejected + ' 个');
+        window.APP?.toast('导入完成：新增 ' + result.added + ' 个，更新 ' + result.updated + ' 个，跳过 ' + result.rejected + ' 个，当前共 ' + result.items.length + ' 个');
       } catch {
         window.APP?.toast('导入失败：请使用角色档案 JSON 数组或 characters/items/data 格式');
       }
@@ -193,6 +204,10 @@
       const item = items.find(x => x.id === button.dataset.pwDelete);
       if (!item || !window.confirm('确定删除角色档案「' + item.name + '」？')) return;
       write(items.filter(x => x.id !== item.id));
+      if (localStorage.getItem('wbChar') === 'custom' &&
+          (localStorage.getItem('wbCharTxt') || '').startsWith(item.name + '：')) {
+        window.WB?.clearCharacterProfile?.();
+      }
       render();
       window.APP?.toast('已删除角色档案');
     }));
@@ -205,5 +220,5 @@
   document.addEventListener('DOMContentLoaded', () => { ensureUI(); render(); });
   ensureUI();
   render();
-  window.PoseWearCharacterBridge = { list: read, normalize, render, importKey: KEY };
+  window.PoseWearCharacterBridge = { list: read, normalize, mergeProfiles, render, importKey: KEY };
 })();
