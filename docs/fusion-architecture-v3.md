@@ -59,7 +59,9 @@ Adapters must normalize source records without silently rewriting original IDs o
 - Added a reset action for the active profile and connected the profile identity/description to the existing PoseWear prompt builder; no second generation pipeline is introduced.
 - Character identity and description are persisted in `wbRecipes` exports/imports so saved recipes retain the selected character.
 - Added five-language UI translations and included the bridge in both the build fingerprint manifest and service-worker precache. A build regression would have caught this integration omission; it is now fixed.
-- Added `tests/character-bridge-regressions.mjs` to the offline suite. GitHub Actions has not exposed a run yet, so full CI execution remains unverified.
+- Hardened profile merging: duplicate updates move to the newest position, the 100-profile storage cap is disclosed before confirmation, and the 1,000-record batch cap is counted accurately.
+- Hardened age screening for numeric ages and explicit underage labels; deleting the active profile also resets the studio identity.
+- Expanded `tests/character-bridge-regressions.mjs` for duplicate refresh, storage/batch limits, numeric ages, and underage labels. The bridge logic was executed in an isolated JavaScript runtime and all seven targeted checks passed. GitHub Actions currently reports zero runs, so the full Node/Playwright offline suite remains unverified.
 - Image files are intentionally not copied or bundled; source image redistribution rights remain unverified.
 
 ### Phase 2 — Unified creative references
