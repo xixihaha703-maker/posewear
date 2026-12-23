@@ -3325,7 +3325,14 @@
         return false;
       }
       const name = String(profile.name || '').trim().slice(0, 80);
-      const brief = String(profile.brief || profile.title || '').trim().slice(0, 2600);
+      const meta = [
+        profile.age && String(profile.age).trim() + ' 岁成年人',
+        profile.height && '身高 ' + String(profile.height).trim(),
+        profile.style && '画风 ' + String(profile.style).trim(),
+        profile.category && '角色分类 ' + String(profile.category).trim(),
+      ].filter(Boolean).join('；');
+      const brief = [meta, String(profile.brief || profile.title || '').trim()]
+        .filter(Boolean).join('；').slice(0, 2600);
       if (!name || !brief) {
         toast('该角色档案缺少可用的人物描述');
         return false;
