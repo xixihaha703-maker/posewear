@@ -467,6 +467,7 @@
             <button type="button" data-cv="result" class="on" aria-pressed="true">生成结果</button>
           </div>
           <div class="board-export-acts">
+            <button id="wbDirectorOpen" class="sm ghost" type="button" title="打开 Director Studio 导演创作工作台">Director Studio</button>
             <button id="wbCopyBoard" class="sm ghost" type="button" hidden title="复制参考拼图到剪贴板">复制拼图</button>
             <button id="wbExportBoard" class="sm ghost" type="button" hidden title="导出参考拼图 PNG">导出拼图</button>
           </div>
@@ -1204,6 +1205,93 @@
     </div>
   </div>
 
+  <!-- Director Studio: project / scene / shot planning -->
+  <div id="directorStudio" hidden role="dialog" aria-modal="true" aria-labelledby="dsTitle">
+    <section class="ds-shell">
+      <header class="ds-header">
+        <div class="ds-brand">
+          <span class="ds-kicker">POSEWEAR CREATIVE SUITE</span>
+          <h2 id="dsTitle">Director Studio <small>导演创作工作台</small></h2>
+        </div>
+        <div class="ds-head-actions">
+          <span id="dsSaveState" role="status">已保存在本机</span>
+          <button type="button" class="ghost sm" id="dsImportButton">导入项目</button>
+          <input type="file" id="dsImport" accept=".json,application/json" hidden>
+          <button type="button" class="ghost sm" id="dsExport">导出项目</button>
+          <button type="button" class="icon" id="dsClose" aria-label="关闭导演工作台">✕</button>
+        </div>
+      </header>
+      <div class="ds-projectbar">
+        <label>当前项目
+          <select id="dsProjectSelect" aria-label="选择导演项目"></select>
+        </label>
+        <button type="button" class="pri sm" id="dsNewProject">＋ 新建项目</button>
+        <label class="ds-project-name">项目名称
+          <input id="dsProjectName" maxlength="80" placeholder="例如：春季时装视觉企划">
+        </label>
+        <label class="ds-project-brief">创作基调
+          <input id="dsProjectBrief" maxlength="1600" placeholder="项目主题、叙事方向、商业目标与整体视觉语言">
+        </label>
+      </div>
+      <div class="ds-layout">
+        <aside class="ds-sidebar">
+          <section class="ds-nav-section">
+            <div class="ds-section-head"><b>场景管理</b><span id="dsSceneCount">1 个场景</span></div>
+            <div id="dsSceneList" class="ds-list" aria-label="场景列表"></div>
+            <button type="button" class="ds-add" id="dsAddScene">＋ 添加场景</button>
+          </section>
+          <section class="ds-nav-section ds-shot-nav">
+            <div class="ds-section-head"><b>镜头清单</b><span id="dsShotCount">1 个镜头</span></div>
+            <div id="dsShotList" class="ds-list" aria-label="镜头列表"></div>
+            <button type="button" class="ds-add" id="dsAddShot">＋ 添加镜头</button>
+          </section>
+          <div class="ds-nav-foot">
+            <button type="button" class="ghost sm" id="dsDeleteScene">删除场景</button>
+            <button type="button" class="ghost sm" id="dsDeleteShot">删除镜头</button>
+          </div>
+        </aside>
+        <main class="ds-main">
+          <section class="ds-editor-card">
+            <div class="ds-card-head"><div><span class="ds-kicker">SHOT DESIGN</span><h3>镜头设计</h3></div><button type="button" class="ghost sm" id="dsDuplicateShot">复制镜头</button></div>
+            <div class="ds-form-grid">
+              <label class="ds-wide">镜头名称<input id="dsShotName" maxlength="80" placeholder="例如：主视觉全身肖像"></label>
+              <label>景别<select id="dsShotSize"><option>大特写</option><option>面部特写</option><option>近景</option><option>半身</option><option>七分身</option><option selected>全身</option><option>远景</option><option>大远景</option></select></label>
+              <label>机位角度<select id="dsShotAngle"><option>平视</option><option>正面</option><option>三分之四侧面</option><option>侧面</option><option>背面</option><option>低机位仰拍</option><option>高机位俯拍</option><option>顶视</option><option>荷兰倾斜构图</option></select></label>
+              <label>镜头焦段<select id="dsLens"><option>24mm 广角</option><option>35mm 纪实</option><option selected>50mm 标准</option><option>85mm 人像</option><option>105mm 微距</option><option>135mm 长焦</option><option>电影变形宽银幕</option></select></label>
+              <label class="ds-wide">人物姿势<textarea id="dsPose" rows="2" maxlength="500" placeholder="身体朝向、重心、手脚位置、动作结构"></textarea></label>
+              <label class="ds-wide">动作与情绪<textarea id="dsAction" rows="2" maxlength="500" placeholder="人物正在做什么？情绪、眼神与动作节奏"></textarea></label>
+              <label class="ds-wide">导演备注<textarea id="dsNotes" rows="3" maxlength="1200" placeholder="构图、留白、画面层次、镜头运动感或其他执行要求"></textarea></label>
+            </div>
+          </section>
+          <section class="ds-editor-card">
+            <div class="ds-card-head"><div><span class="ds-kicker">SCENE DESIGN</span><h3>场景设计</h3></div></div>
+            <div class="ds-form-grid">
+              <label>场景名称<input id="dsSceneName" maxlength="80"></label>
+              <label>地点 / 空间<input id="dsLocation" maxlength="160" placeholder="摄影棚、街道、海边…"></label>
+              <label class="ds-wide">环境与布景<textarea id="dsEnvironment" rows="2" maxlength="500" placeholder="背景材质、道具、天气、时间与空间氛围"></textarea></label>
+            </div>
+          </section>
+        </main>
+        <aside class="ds-continuity">
+          <section class="ds-editor-card ds-lock-card">
+            <div class="ds-card-head"><div><span class="ds-kicker">CONTINUITY BIBLE</span><h3>视觉连续性圣经</h3></div><span class="ds-lock-mark">LOCK</span></div>
+            <p class="ds-hint">以下设定作为整个项目的共享约束，应用到每个镜头。</p>
+            <label>人物 / 角色名称<input id="dsCharacterName" maxlength="100" placeholder="角色档案名称"></label>
+            <label>身份与外貌锁定<textarea id="dsIdentity" rows="4" maxlength="900" placeholder="五官、发型、肤色、身材比例、年龄感与识别特征"></textarea></label>
+            <label>服装与配饰锁定<textarea id="dsOutfit" rows="3" maxlength="700" placeholder="整组作品统一的服装、鞋包、首饰与材质"></textarea></label>
+            <label>统一配色<input id="dsPalette" maxlength="240" placeholder="主色、辅助色、点缀色"></label>
+            <label>统一光影<input id="dsLighting" maxlength="360" placeholder="主光方向、光质、色温与反差"></label>
+          </section>
+          <div class="ds-continuity-note"><b>一致性原则</b><p>同一项目共享人物身份、服装、配色与光影。每个镜头只改变明确指定的动作、景别与机位，避免换脸、换装和场景漂移。</p></div>
+        </aside>
+      </div>
+      <footer class="ds-footer">
+        <span>项目数据仅保存在当前浏览器，可导出 JSON 备份。</span>
+        <div><button type="button" class="ghost sm" id="dsSaveNow">立即保存</button><button type="button" class="pri" id="dsApplyShot">将当前镜头应用到生图提示词 →</button></div>
+      </footer>
+    </section>
+  </div>
+
   <!-- Saved Character & Scene Recipes Dialog -->
   <div id="recipeBox" hidden role="dialog" aria-modal="true" aria-labelledby="rcpT">
     <div class="rcp-box">
@@ -1266,6 +1354,7 @@
   <script src="character-bridge.js" defer></script>
   <script src="canvas.js" defer></script>
   <script src="studio.js" defer></script>
+  <script src="director-studio.js" defer></script>
   <script src="history.js" defer></script>
 </body>
 </html>
