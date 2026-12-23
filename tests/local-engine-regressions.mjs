@@ -138,9 +138,11 @@ try{
   const qwenRefs=[Buffer.from('person-reference'),Buffer.from('garment-reference'),Buffer.from('pose-reference')];
   const qwenRoles=['person','garment','pose'];
   const beforeRoleMismatch=events.length;
+  assert.equal((await request(qwenEngine,'POST',3,undefined,'1024x1536',qwenRefs)).status,422,
+    'role-aware workflow rejects missing reference role metadata');
   assert.equal((await request(qwenEngine,'POST',3,undefined,'1024x1536',qwenRefs,['garment','person','pose'])).status,422,
     'Qwen workflow rejects semantically misordered references');
-  assert.equal(events.length,beforeRoleMismatch,'role mismatch must be rejected before uploading any image');
+  assert.equal(events.length,beforeRoleMismatch,'missing or mismatched roles must be rejected before uploading any image');
   const uploadStart=uploadedReferences.length;
   const qwenImg=await request(qwenEngine,'POST',3,undefined,'1024x1536',qwenRefs,qwenRoles);
   assert.equal(qwenImg.status,200);
