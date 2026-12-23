@@ -66,7 +66,7 @@
     panel.style.cssText = 'padding:12px;border-top:1px solid var(--line,#ddd);max-height:42vh;overflow:auto';
     panel.innerHTML =
       '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">' +
-        '<b>角色档案库</b><span id="pwCharacterCount" class="mu"></span><span style="flex:1"></span>' +
+        '<b>角色档案库</b><span id="pwCharacterCount" class="mu"></span><span id="pwCharacterActive" class="mu" style="font-size:11px"></span><span style="flex:1"></span>' +
         '<button type="button" id="pwCharacterClearBtn" class="ghost sm">清除当前角色</button>' +
         '<button type="button" id="pwCharacterExportBtn" class="ghost sm">导出备份</button>' +
         '<button type="button" id="pwCharacterImportBtn" class="pri sm">导入 JSON</button>' +
@@ -89,6 +89,7 @@
     $('pwCharacterClearBtn').addEventListener('click', () => {
       if (!window.WB?.clearCharacterProfile) return;
       window.WB.clearCharacterProfile();
+      render();
       window.APP?.toast('已恢复默认人物设定');
     });
     $('pwCharacterImportBtn').addEventListener('click', () => $('pwCharacterImportFile').click());
@@ -164,6 +165,8 @@
       return !query || haystack.includes(query);
     });
     $('pwCharacterCount').textContent = filtered.length + ' / ' + items.length + ' 个';
+    const active = localStorage.getItem('wbChar') === 'custom' ? (localStorage.getItem('wbCharTxt') || '').split('：')[0] : '';
+    $('pwCharacterActive').textContent = active ? '当前使用：' + active : '当前使用：默认人物';
     list.innerHTML = filtered.map(item =>
       '<article style="display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line,#ddd);border-radius:10px">' +
         '<div style="min-width:0;flex:1">' +
@@ -180,6 +183,7 @@
       if (!item || !window.WB?.setCharacterProfile) return;
       if (window.WB.setCharacterProfile(item)) {
         window.PoseWearRecipes?.close();
+        render();
         window.APP?.toast('已将「' + item.name + '」载入创作工作台');
       }
     }));
