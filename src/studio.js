@@ -2480,6 +2480,13 @@
         track(task, 'running');
         try {
           const items = [...batch.persons, ...batch.garments, ...job.set, ...batch.exprs, ...batch.extraRefs];
+          const imageRoles = [
+            ...batch.persons.map(() => 'person'),
+            ...batch.garments.map(() => 'garment'),
+            ...job.set.map(() => 'pose'),
+            ...batch.exprs.map(() => 'expression'),
+            ...batch.extraRefs.map(refType),
+          ];
           const imgs = await Promise.all(items.map(imageFor));
           signal.throwIfAborted();
           stage(entry.total > 1 ? `模型正在绘制… 共 ${entry.total} 张` : '模型正在绘制…');
@@ -2496,6 +2503,7 @@
             result = await generateImage({
               resumeTaskId: taskId,
               images: imgs,
+              imageRoles,
               prompt: job.prompt,
               signal: request.signal,
               ratio: batch.ar,
