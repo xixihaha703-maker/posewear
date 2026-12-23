@@ -71,6 +71,8 @@ Adapters must normalize source records without silently rewriting original IDs o
 
 ### Phase 3 — Director workspace
 - Refine infinite-canvas composition into a guided director workflow: character identity, pose, styling, scene/light, direction notes, output variants.
+- Added a series-continuity lock to split multi-pose batches: each shot repeats explicit identity, age appearance, skin tone, proportions, hairstyle, outfit, accessories, palette and lighting constraints while allowing only the active pose and camera framing to vary.
+- Added a browser regression assertion that split paired-pose shots include the continuity lock; the complete Playwright run remains pending until the project runtime is available.
 - Add reusable project/shot recipes and compare iterations without changing existing history records.
 
 ### Phase 4 — ComfyUI and model orchestration
