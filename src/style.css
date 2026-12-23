@@ -9280,3 +9280,8 @@ a.hlb-ref:hover {
 .ds-story-move{width:25px;height:24px;padding:0;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--tx2);font-size:13px}
 .ds-story-move:disabled{opacity:.25}
 @media(max-width:700px){.ds-storyboard-card{padding:11px}.ds-story-card{flex-basis:168px;min-height:136px}.ds-board-summary{font-size:9px}}
+
+/* Director Studio — prompt pack export */
+.ds-board-tools{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+.ds-board-tools button{white-space:nowrap}
+@media(max-width:480px){.ds-board-tools{gap:6px}.ds-board-tools button{font-size:10px;padding:6px 8px}}

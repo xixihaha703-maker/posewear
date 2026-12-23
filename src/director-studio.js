@@ -79,6 +79,33 @@
     ].filter(Boolean);
     return lines.join('\n').slice(0, 6000);
   }
+  function composeShotPack(project) {
+    const p = normalizeProject(project);
+    if (!p) return '';
+    const lines = [
+      '# ' + p.name + '｜导演分镜提示词包',
+      '',
+      p.brief && '> 项目基调：' + p.brief,
+      '',
+      '镜头总数：' + p.scenes.reduce((count, scene) => count + scene.shots.length, 0),
+      '',
+    ].filter(line => line !== false);
+    p.scenes.forEach((scene, sceneIndex) => {
+      lines.push('## 场景 ' + String(sceneIndex + 1).padStart(2, '0') + '｜' + scene.name);
+      if (scene.location) lines.push('地点：' + scene.location);
+      if (scene.environment) lines.push('环境：' + scene.environment);
+      lines.push('');
+      scene.shots.forEach((shot, shotIndex) => {
+        lines.push('### 镜头 ' + String(shotIndex + 1).padStart(2, '0') + '｜' + shot.name);
+        lines.push('');
+        lines.push(composeShotPrompt(p, scene, shot));
+        lines.push('');
+        lines.push('---');
+        lines.push('');
+      });
+    });
+    return lines.join('\n').slice(0, 1300000);
+  }
   function moveShot(scene, shotId, offset) {
     if (!scene || !Array.isArray(scene.shots) || (offset !== -1 && offset !== 1)) return false;
     const index = scene.shots.findIndex(shot => shot.id === shotId);
@@ -87,7 +114,7 @@
     [scene.shots[index], scene.shots[next]] = [scene.shots[next], scene.shots[index]];
     return true;
   }
-  window.PoseWearDirector = { createProject, normalizeProject, composeShotPrompt, moveShot };
+  window.PoseWearDirector = { createProject, normalizeProject, composeShotPrompt, composeShotPack, moveShot };
 
   const root = document.getElementById('directorStudio');
   if (!root) return;
@@ -351,6 +378,24 @@
   $('#dsSceneList').addEventListener('click', event => {
     const btn = event.target.closest('[data-scene-id]'); if (!btn) return;
     activeSceneId = btn.dataset.sceneId; activeShotId = activeScene().shots[0].id; renderEditor();
+  });
+  $('#dsExportShotPack').addEventListener('click', () => {
+    const project = activeProject();
+    const content = composeShotPack(project);
+    if (!content) {
+      $('#dsSaveState').textContent = '当前项目没有可导出的镜头';
+      return;
+    }
+    persist();
+    const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = (project.name || 'posewear-storyboard').replace(/[\\/:*?"<>|]/g, '_') + '-镜头提示词.md';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    const count = project.scenes.reduce((total, scene) => total + scene.shots.length, 0);
+    $('#dsSaveState').textContent = '已导出 ' + count + ' 个镜头提示词';
   });
   $('#dsStoryboard').addEventListener('click', event => {
     const move = event.target.closest('[data-story-move]');
