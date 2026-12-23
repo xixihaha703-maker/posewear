@@ -75,6 +75,7 @@ Adapters must normalize source records without silently rewriting original IDs o
 - Added local-first project management with multiple projects, scenes and shot lists; project/scene/shot CRUD; duplicate-shot workflow; autosave; JSON import/export; and bounded project storage (20 projects, 50 scenes and 200 shots per project).
 - Added shot direction fields for shot size, camera angle, focal-length language, pose, action/emotion and director notes.
 - Added a project-level continuity bible for character identity, outfit/accessories, palette and lighting. The active shot brief combines the project, continuity bible, scene and shot specifications into a bounded prompt.
+- Connected the existing local character-profile library: saved character profiles can be imported into the project's continuity bible, including structured appearance details and palette when present.
 - Connected `WB.applyDirectorShot()` so a director shot brief is appended to the current generation prompt, preserving existing user edits and refusing changes while a generation batch is running.
 - Added responsive desktop/mobile styling and included the module in the fingerprinted client assets and service-worker precache list.
 - Added offline regression coverage for project normalization, shot-prompt composition, input bounds, HTML integration, script order and build asset registration. Static syntax and helper-level checks have passed; a full Playwright browser run and production build are still pending.
