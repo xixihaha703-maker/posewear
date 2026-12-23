@@ -25,7 +25,7 @@ function promptField(node) {
   if (typeof node.inputs?.prompt === 'string') return 'prompt';
   return null;
 }
-function workflowSlots(graph, count) {
+function workflowSlots(graph, count, roles = []) {
   const nodes = Object.entries(graph);
   const prompts = nodes.filter(([,n]) => n._meta?.title === 'PoseWear Prompt').map(([,n]) => n);
   const images = nodes.filter(([,n]) => /^PoseWear Image \d+$/.test(n._meta?.title))
@@ -35,11 +35,28 @@ function workflowSlots(graph, count) {
     throw Error('The workflow needs a text node named PoseWear Prompt and one image output named PoseWear Output.');
   if (images.length!==count || images.some((it,i)=>it.index!==i+1 || it.node.class_type!=='LoadImage'))
     throw Error(`Workflow expects ${images.length} numbered LoadImage reference(s); selection has ${count}.`);
+  const declaredRoles = images.map(it => it.node._meta?.role || '');
+  if (declaredRoles.some(Boolean)) {
+    if (declaredRoles.some(role => !role) || roles.length !== images.length) {
+      const error = Error('This workflow requires semantic reference roles for every image slot.');
+      error.statusCode = 422;
+      throw error;
+    }
+    for (let i = 0; i < declaredRoles.length; i++) {
+      if (roles[i] !== declaredRoles[i]) {
+        const error = Error(`Reference slot ${i + 1} expects "${declaredRoles[i]}", but received "${roles[i] || 'unspecified'}". Arrange the images by their labeled roles and try again.`);
+        error.statusCode = 422;
+        throw error;
+      }
+    }
+  }
   return {prompts, images, output:outputs[0][0]};
 }
 async function comfyImage(engine, form, signal) {
   const graph = JSON.parse(await readFile(engine.workflow,'utf8'));
-  const refs = form.getAll('image[]'), slots = workflowSlots(graph,refs.length);
+  const refs = form.getAll('image[]');
+  const roles = form.getAll('reference_roles[]');
+  const slots = workflowSlots(graph, refs.length, roles);
   if (engine.preset) graph['1'].inputs.ckpt_name = form.get('checkpoint');
   for (const node of slots.prompts) node.inputs[promptField(node)]=form.get('prompt');
   if (form.has('size')) {
@@ -132,6 +149,6 @@ export async function localRequest(engine,request) {
       const name = engine.name === 'comfyui' ? 'ComfyUI' : 'sd-server';
       return new Response(`Start ${name} at ${engine.origin}, then reconnect.`,{status:503,headers:{'cache-control':'no-store'}});
     }
-    return new Response(e.message,{status:502,headers:{'cache-control':'no-store'}});
+    return new Response(e.message,{status:e.statusCode || 502,headers:{'cache-control':'no-store'}});
   }
 }
