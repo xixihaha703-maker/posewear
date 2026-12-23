@@ -71,6 +71,7 @@ assert.ok(director.normalizeProject([]) === null);
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'src', 'index.html'), 'utf8');
 const build = fs.readFileSync(path.join(__dirname, '..', 'post.py'), 'utf8');
+const sw = fs.readFileSync(path.join(__dirname, '..', 'src', 'sw.js'), 'utf8');
 const studio = fs.readFileSync(path.join(__dirname, '..', 'src', 'studio.js'), 'utf8');
 assert.match(html, /id="wbDirectorOpen"/);
 assert.match(html, /id="directorStudio"/);
@@ -78,5 +79,6 @@ assert.match(html, /src="director-studio\.js"/);
 assert.ok(html.indexOf('src="studio.js"') < html.indexOf('src="director-studio.js"'),
   'Director Studio loads after the generation workbench');
 assert.match(build, /'director-studio\.js'/, 'build fingerprints and precaches the Director Studio module');
+assert.match(sw, /'director-studio\.js'/, 'development service worker precaches the Director Studio module');
 assert.match(studio, /applyDirectorShot\(directorPrompt\)/);
 console.log('Director Studio regressions passed');
