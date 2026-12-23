@@ -72,6 +72,8 @@ const {chromium} = require('playwright');
     assert.deepEqual(requests.map(x=>x.images).sort(),[2,3]);
     const pairJob=requests.find(x=>x.images===3);
     assert.match(pairJob.prompt,/image 2 \(depth map\) \+ image 3 \(pose sketch\) together show the same pose/);
+    assert.match(pairJob.prompt,/Series continuity lock|系列连续性锁定/,
+      'split shots keep the same character identity and styling across the batch');
     assert.doesNotMatch(pairJob.prompt,/panels/);
     assert.deepEqual(await page.evaluate(()=>WB._W.results.find(r=>r.inputs.poses.length===2).inputs.poses),paired);
     const quick = await page.evaluate(async refs=>{
