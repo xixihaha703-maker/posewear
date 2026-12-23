@@ -74,8 +74,12 @@ Adapters must normalize source records without silently rewriting original IDs o
 - Add reusable project/shot recipes and compare iterations without changing existing history records.
 
 ### Phase 4 — ComfyUI and model orchestration
-- Review gallery node code and workflow schemas.
-- Add compatible workflows/nodes as optional integrations.
+- Reviewed the source gallery's ComfyUI node/workflow assets and PoseWear's existing local-engine adapter.
+- Retained the optional three-reference Qwen Image Edit 2509 API workflow using ComfyUI's native `TextEncodeQwenImageEditPlus` node; the adapter uploads each reference sequentially into numbered `PoseWear Image 1..3` slots and keeps the existing single generation pipeline.
+- Added a regression fixture with distinct person, garment, and pose payloads to assert upload order and slot mapping, rather than merely asserting that three files were uploaded.
+- Documented the exact Qwen preset contract: one person image, one garment image, one pose image; extra/duplicate references require a different custom workflow.
+- Official ComfyUI documentation confirms the node accepts up to three optional images. See the upstream [node reference](https://github.com/Comfy-Org/embedded-docs/blob/main/comfyui_embedded_docs/docs/TextEncodeQwenImageEditPlus/en.md) and [2509 workflow template](https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_qwen_image_edit_2509.json).
+- Remaining: run the complete local-engine regression suite against the Node preview server and a real ComfyUI instance with the required model files. This environment has not demonstrated either runtime integration yet.
 - Keep provider credentials local and never commit secrets.
 
 ### Phase 5 — Quality, release, and deployment
