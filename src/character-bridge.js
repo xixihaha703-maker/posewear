@@ -166,7 +166,9 @@
     });
     $('pwCharacterCount').textContent = filtered.length + ' / ' + items.length + ' 个';
     const active = localStorage.getItem('wbChar') === 'custom' ? (localStorage.getItem('wbCharTxt') || '').split('：')[0] : '';
-    $('pwCharacterActive').textContent = active ? '当前使用：' + active : '当前使用：默认人物';
+    $('pwCharacterActive').textContent = active
+      ? (window.PWLocale?.t('当前使用：') || '当前使用：') + active
+      : (window.PWLocale?.t('当前使用：默认人物') || '当前使用：默认人物');
     list.innerHTML = filtered.map(item =>
       '<article style="display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line,#ddd);border-radius:10px">' +
         '<div style="min-width:0;flex:1">' +
