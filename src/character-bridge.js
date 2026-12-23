@@ -118,18 +118,28 @@
         const current = read();
         const map = new Map(current.map(x => [x.id + ':' + x.name, x]));
         let added = 0;
+        let updated = 0;
         let rejected = 0;
+        const accepted = [];
         incoming.slice(0, 1000).forEach((raw, i) => {
           const item = normalize(raw, i);
           if (!item) { rejected++; return; }
           const key = item.id + ':' + item.name;
-          if (!map.has(key)) added++;
+          if (map.has(key)) updated++;
+          else added++;
           map.set(key, { ...item, id: key });
+          accepted.push(item);
         });
+        const sample = accepted.slice(0, 8).map(x => x.name).join('、');
+        const preview = '导入预览\\n\\n识别到 ' + incoming.length + ' 条记录。\\n可用：' + accepted.length +
+          ' 条（新增 ' + added + '，更新 ' + updated + '）。\\n跳过：' + rejected +
+          ' 条无效或未成年档案。\\n\\n角色示例：' + (sample || '无') +
+          (accepted.length > 8 ? ' 等' : '') + '\\n\\n确认保存到本机角色档案库？';
+        if (!accepted.length || !window.confirm(preview)) return;
         write([...map.values()].slice(-100));
         $('pwCharacterProfiles').hidden = false;
         render();
-        window.APP?.toast('导入完成：新增或更新 ' + added + ' 个，跳过无效或未成年档案 ' + rejected + ' 个');
+        window.APP?.toast('导入完成：新增 ' + added + ' 个，更新 ' + updated + ' 个，跳过 ' + rejected + ' 个');
       } catch {
         window.APP?.toast('导入失败：请使用角色档案 JSON 数组或 characters/items/data 格式');
       }
