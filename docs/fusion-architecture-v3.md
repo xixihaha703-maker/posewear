@@ -54,11 +54,12 @@ Adapters must normalize source records without silently rewriting original IDs o
 
 ### Phase 1 — Character profile bridge (implementation started)
 - Inspected the source gallery's `CharacterCardItem` schema and `data/character-roster.json` shape.
-- Added `src/character-bridge.js`: a searchable, category-filtered local character library with JSON import, bounded fields, duplicate replacement, and local-only storage.
+- Added `src/character-bridge.js`: a searchable, category-filtered local character library with JSON import preview/confirmation, bounded fields, duplicate replacement, export backup, deletion, and local-only storage.
 - Supports the source's Chinese roster fields and common English aliases; known under-18 profiles are rejected.
-- Connects selected profile descriptions to the existing PoseWear prompt builder; no second generation pipeline is introduced.
-- Character identity and description are now persisted in `wbRecipes` exports/imports so saved recipes retain the selected character.
-- Added `tests/character-bridge-regressions.mjs` to the offline suite. CI execution still needs confirmation.
+- Added a reset action for the active profile and connected the profile identity/description to the existing PoseWear prompt builder; no second generation pipeline is introduced.
+- Character identity and description are persisted in `wbRecipes` exports/imports so saved recipes retain the selected character.
+- Added five-language UI translations and included the bridge in both the build fingerprint manifest and service-worker precache. A build regression would have caught this integration omission; it is now fixed.
+- Added `tests/character-bridge-regressions.mjs` to the offline suite. GitHub Actions has not exposed a run yet, so full CI execution remains unverified.
 - Image files are intentionally not copied or bundled; source image redistribution rights remain unverified.
 
 ### Phase 2 — Unified creative references
