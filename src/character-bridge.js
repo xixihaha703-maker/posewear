@@ -6,61 +6,90 @@
   const read = () => {
     try {
       const v = JSON.parse(localStorage.getItem(KEY) || '[]');
-      return Array.isArray(v) ? v : [];
+      return Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : [];
     } catch { return []; }
   };
   const write = (items) => localStorage.setItem(KEY, JSON.stringify(items.slice(0, 100)));
 
   function normalize(item, index) {
-    if (!item || typeof item !== 'object') return null;
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return null;
     const name = safeText(item.姓名 || item.name || item.title, 80);
     if (!name) return null;
+    const age = safeText(item.年龄 || item.age, 20);
+    const ageNumber = Number.parseInt(age, 10);
+    if (Number.isFinite(ageNumber) && ageNumber < 18) return null;
+    const clothing = Array.isArray(item.服装细节)
+      ? item.服装细节.map(x => safeText(x, 220)).filter(Boolean).slice(0, 8).join('；')
+      : safeText(item.clothingDetails, 1600);
+    const tags = Array.isArray(item.标签)
+      ? item.标签.map(x => safeText(x, 40)).filter(Boolean).slice(0, 12).join('、')
+      : Array.isArray(item.tags) ? item.tags.map(x => safeText(x, 40)).filter(Boolean).slice(0, 12).join('、') : '';
     const details = [
       safeText(item.外貌描述 || item.appearance, 1200),
       safeText(item.发型 || item.hair, 300),
       safeText(item.穿搭摘要 || item.outfitSummary, 800),
-      Array.isArray(item.服装细节) ? item.服装细节.map(x => safeText(x, 220)).filter(Boolean).slice(0, 8).join('；') : '',
-      Array.isArray(item.标签) ? item.标签.map(x => safeText(x, 40)).filter(Boolean).slice(0, 12).join('、') : '',
+      clothing,
+      tags ? '标签：' + tags : '',
+      Array.isArray(item.色卡) ? '配色：' + item.色卡.map(x => safeText(x, 30)).filter(Boolean).slice(0, 8).join('、') : '',
     ].filter(Boolean);
+    const sourceId = safeText(item.id, 80) || 'import-' + index;
     return {
-      id: safeText(item.id, 80) || 'import-' + index,
+      id: sourceId,
       name,
       title: safeText(item.标题 || item.title, 120),
-      category: safeText(item.分类 || item.category, 60),
+      category: safeText(item.分类 || item.category, 60) || '未分类',
       style: safeText(item.画风 || item.style, 40),
-      age: safeText(item.年龄 || item.age, 20),
+      gender: safeText(item.性别 || item.gender, 20),
+      age,
       height: safeText(item.身高 || item.height, 20),
+      hair: safeText(item.发型 || item.hair, 300),
+      tags,
       brief: details.join('。').slice(0, 2600),
+      source: safeText(item.来源 || item.source, 160) || '用户导入',
     };
   }
 
   function ensureUI() {
-    const footer = document.querySelector('#recipeBox .cfg-f');
-    if (!footer || $('pwCharacterImportBtn')) return;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.id = 'pwCharacterImportBtn';
-    btn.className = 'ghost sm';
-    btn.textContent = '导入角色档案';
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = '.json,application/json';
-    input.hidden = true;
-    input.id = 'pwCharacterImportFile';
-    footer.insertBefore(btn, footer.firstChild);
-    footer.append(input);
+    const box = $('recipeBox');
+    const footer = box?.querySelector('.cfg-f');
+    if (!box || !footer || $('pwCharacterLibraryBtn')) return;
+    const libraryBtn = document.createElement('button');
+    libraryBtn.type = 'button';
+    libraryBtn.id = 'pwCharacterLibraryBtn';
+    libraryBtn.className = 'ghost sm';
+    libraryBtn.textContent = '角色档案库';
+    footer.insertBefore(libraryBtn, footer.firstChild);
 
     const panel = document.createElement('section');
     panel.id = 'pwCharacterProfiles';
     panel.hidden = true;
-    panel.style.cssText = 'padding:12px;border-top:1px solid var(--line,#ddd);max-height:38vh;overflow:auto';
-    panel.innerHTML = '<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><b>角色档案库</b><span id="pwCharacterCount" class="mu"></span><span style="flex:1"></span><button type="button" id="pwCharacterClose" class="ghost sm">收起</button></div><div id="pwCharacterList" style="display:grid;gap:8px"></div>';
-    footer.parentElement.insertBefore(panel, footer);
+    panel.style.cssText = 'padding:12px;border-top:1px solid var(--line,#ddd);max-height:42vh;overflow:auto';
+    panel.innerHTML =
+      '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">' +
+        '<b>角色档案库</b><span id="pwCharacterCount" class="mu"></span><span style="flex:1"></span>' +
+        '<button type="button" id="pwCharacterImportBtn" class="pri sm">导入 JSON</button>' +
+        '<button type="button" id="pwCharacterClose" class="ghost sm">收起</button>' +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,180px);gap:8px;margin-bottom:10px">' +
+        '<input id="pwCharacterSearch" type="search" placeholder="搜索姓名、穿搭、标签…" aria-label="搜索角色档案">' +
+        '<select id="pwCharacterCategory" aria-label="筛选角色分类"><option value="">全部分类</option></select>' +
+      '</div>' +
+      '<input type="file" id="pwCharacterImportFile" accept=".json,application/json" hidden>' +
+      '<div id="pwCharacterList" style="display:grid;gap:8px"></div>' +
+      '<p class="mu" style="font-size:11px;margin:10px 0 0">角色资料只保存在当前浏览器；不会自动上传到服务器。已知未满 18 岁的档案不会导入。</p>';
+    box.querySelector('.rcp-body')?.after(panel);
 
-    btn.addEventListener('click', () => input.click());
-    input.addEventListener('change', async () => {
-      const file = input.files?.[0];
-      input.value = '';
+    libraryBtn.addEventListener('click', () => {
+      panel.hidden = !panel.hidden;
+      if (!panel.hidden) render();
+    });
+    $('pwCharacterClose').addEventListener('click', () => { panel.hidden = true; });
+    $('pwCharacterImportBtn').addEventListener('click', () => $('pwCharacterImportFile').click());
+    $('pwCharacterSearch').addEventListener('input', render);
+    $('pwCharacterCategory').addEventListener('change', render);
+    $('pwCharacterImportFile').addEventListener('change', async () => {
+      const file = $('pwCharacterImportFile').files?.[0];
+      $('pwCharacterImportFile').value = '';
       if (!file) return;
       if (file.size > 8 * 1024 * 1024) return window.APP?.toast('角色档案文件过大（上限 8 MB）');
       try {
@@ -68,24 +97,24 @@
         const incoming = Array.isArray(parsed) ? parsed : (parsed.characters || parsed.items || parsed.data);
         if (!Array.isArray(incoming)) throw Error('schema');
         const current = read();
-        const map = new Map(current.map(x => [x.id, x]));
+        const map = new Map(current.map(x => [x.id + ':' + x.name, x]));
         let added = 0;
+        let rejected = 0;
         incoming.slice(0, 1000).forEach((raw, i) => {
           const item = normalize(raw, i);
-          if (!item) return;
+          if (!item) { rejected++; return; }
           const key = item.id + ':' + item.name;
           if (!map.has(key)) added++;
           map.set(key, { ...item, id: key });
         });
         write([...map.values()].slice(-100));
+        $('pwCharacterProfiles').hidden = false;
         render();
-        panel.hidden = false;
-        window.APP?.toast('已导入 ' + added + ' 个角色档案（最多保留 100 个）');
+        window.APP?.toast('导入完成：新增或更新 ' + added + ' 个，跳过无效或未成年档案 ' + rejected + ' 个');
       } catch {
-        window.APP?.toast('导入失败：请使用角色卡 JSON 数据文件');
+        window.APP?.toast('导入失败：请使用角色档案 JSON 数组或 characters/items/data 格式');
       }
     });
-    $('pwCharacterClose').addEventListener('click', () => { panel.hidden = true; });
   }
 
   function render() {
@@ -93,15 +122,31 @@
     const list = $('pwCharacterList');
     if (!panel || !list) return;
     const items = read();
-    $('pwCharacterCount').textContent = items.length + ' / 100';
-    list.innerHTML = items.map((item, i) =>
-      '<article style="display:flex;align-items:center;gap:10px;padding:9px;border:1px solid var(--line,#ddd);border-radius:10px">' +
-      '<div style="min-width:0;flex:1"><b>' + esc(item.name) + '</b><div class="mu" style="font-size:12px">' + esc([item.category,item.style,item.age && item.age + '岁',item.height].filter(Boolean).join(' · ')) + '</div>' +
-      '<div style="font-size:12px;opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(item.brief || item.title) + '</div></div>' +
-      '<button type="button" class="pri sm" data-pw-char="' + i + '">用于创作</button></article>'
-    ).join('') || '<p class="mu">尚无角色档案，请导入角色卡 JSON。</p>';
+    const query = ($('pwCharacterSearch')?.value || '').trim().toLowerCase();
+    const category = $('pwCharacterCategory')?.value || '';
+    const categories = [...new Set(items.map(x => x.category).filter(Boolean))].sort((a,b) => a.localeCompare(b,'zh-CN'));
+    const select = $('pwCharacterCategory');
+    const previous = select.value;
+    select.innerHTML = '<option value="">全部分类</option>' + categories.map(x => '<option value="' + esc(x) + '">' + esc(x) + '</option>').join('');
+    select.value = categories.includes(previous) ? previous : '';
+    const filtered = items.filter(item => {
+      if (select.value && item.category !== select.value) return false;
+      const haystack = [item.name,item.title,item.category,item.style,item.gender,item.age,item.height,item.hair,item.tags,item.brief].join(' ').toLowerCase();
+      return !query || haystack.includes(query);
+    });
+    $('pwCharacterCount').textContent = filtered.length + ' / ' + items.length + ' 个';
+    list.innerHTML = filtered.map(item =>
+      '<article style="display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line,#ddd);border-radius:10px">' +
+        '<div style="min-width:0;flex:1">' +
+          '<div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><b>' + esc(item.name) + '</b><span class="mu" style="font-size:11px">' + esc([item.category,item.style,item.age && item.age + '岁',item.height].filter(Boolean).join(' · ')) + '</span></div>' +
+          '<div style="font-size:12px;margin-top:3px">' + esc(item.title || item.hair || '') + '</div>' +
+          '<div style="font-size:11px;opacity:.72;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(item.brief || item.source) + '</div>' +
+        '</div>' +
+        '<button type="button" class="pri sm" data-pw-char="' + esc(item.id) + '">用于创作</button>' +
+      '</article>'
+    ).join('') || '<p class="mu" style="font-size:12px">' + (items.length ? '没有匹配的角色，请调整搜索或分类。' : '还没有角色档案，点击「导入 JSON」添加角色资料。') + '</p>';
     list.querySelectorAll('[data-pw-char]').forEach(button => button.addEventListener('click', () => {
-      const item = items[Number(button.dataset.pwChar)];
+      const item = items.find(x => x.id === button.dataset.pwChar);
       if (!item || !window.WB?.setCharacterProfile) return;
       if (window.WB.setCharacterProfile(item)) {
         window.PoseWearRecipes?.close();
@@ -114,11 +159,8 @@
     return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
-    ensureUI();
-    render();
-  });
+  document.addEventListener('DOMContentLoaded', () => { ensureUI(); render(); });
   ensureUI();
   render();
-  window.PoseWearCharacterBridge = { list: read, render, importKey: KEY };
+  window.PoseWearCharacterBridge = { list: read, normalize, render, importKey: KEY };
 })();
