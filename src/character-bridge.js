@@ -15,9 +15,13 @@
     if (!item || typeof item !== 'object' || Array.isArray(item)) return null;
     const name = safeText(item.姓名 || item.name || item.title, 80);
     if (!name) return null;
-    const age = safeText(item.年龄 || item.age, 20);
+    const rawAge = item.年龄 ?? item.age;
+    const age = typeof rawAge === 'number' && Number.isFinite(rawAge)
+      ? String(rawAge)
+      : safeText(rawAge, 20);
     const ageNumber = Number.parseInt(age, 10);
-    if (Number.isFinite(ageNumber) && ageNumber < 18) return null;
+    if ((Number.isFinite(ageNumber) && ageNumber < 18) ||
+        /未成年|未满\s*18|儿童|幼儿|少年|少女|under\s*18|minor/i.test(age)) return null;
     const clothing = Array.isArray(item.服装细节)
       ? item.服装细节.map(x => safeText(x, 220)).filter(Boolean).slice(0, 8).join('；')
       : safeText(item.clothingDetails, 1600);
