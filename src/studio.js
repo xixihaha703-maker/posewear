@@ -3369,6 +3369,24 @@
       updateStart();
       return true;
     },
+    applyDirectorShot(directorPrompt) {
+      if (W.busy) {
+        toast('当前正在生成，请等待任务结束后再应用导演镜头');
+        return false;
+      }
+      const brief = String(directorPrompt || '').trim().slice(0, 6000);
+      if (!brief) return false;
+      const currentAuto = compose();
+      const current = $('#wbPrompt').value.trim();
+      const base = W.dirty ? current : currentAuto;
+      $('#wbPrompt').value = [base, brief].filter(Boolean).join('\\n\\n').slice(0, 9000);
+      W.autoPrompt = currentAuto;
+      W.dirty = true;
+      saveDraft();
+      updateStart();
+      toast('导演镜头指令已加入生图提示词');
+      return true;
+    },
     clearCharacterProfile() {
       W.char = 'asia';
       W.charTxt = '';
