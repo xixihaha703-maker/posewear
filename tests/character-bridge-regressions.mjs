@@ -43,6 +43,10 @@ assert.equal(profile.source, '用户导入');
 
 assert.equal(bridge.normalize({ 姓名: '未成年角色', 年龄: '17' }, 1), null,
   'known under-18 profiles are excluded');
+assert.equal(bridge.normalize({ 姓名: '数字年龄未成年角色', 年龄: 17 }, 1), null,
+  'numeric ages are checked rather than silently ignored');
+assert.equal(bridge.normalize({ 姓名: '年龄文字未成年角色', 年龄: '少女' }, 1), null,
+  'explicit underage age labels are excluded');
 assert.equal(bridge.normalize({ 年龄: '25' }, 2), null,
   'records without a name are rejected');
 assert.equal(bridge.normalize(null, 3), null,
