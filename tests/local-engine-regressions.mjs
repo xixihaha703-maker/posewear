@@ -55,11 +55,14 @@ const server=http.createServer(async(req,res)=>{
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const origin='http://127.0.0.1:'+server.address().port;
 const preview='http://127.0.0.1:8787';
-const request=(engine,method,refs=0,checkpoint,size,referenceData=[])=>{
+const request=(engine,method,refs=0,checkpoint,size,referenceData=[],referenceRoles=[])=>{
   const form=new FormData();form.set('prompt','reference test');
   if(checkpoint!==undefined)form.set('checkpoint',checkpoint);
   if(size!==undefined)form.set('size',size);
-  for(let i=0;i<refs;i++)form.append('image[]',new Blob([referenceData[i] || bytes],{type:'image/png'}),'reference-'+(i+1)+'.png');
+  for(let i=0;i<refs;i++){
+    form.append('image[]',new Blob([referenceData[i] || bytes],{type:'image/png'}),'reference-'+(i+1)+'.png');
+    if(referenceRoles[i])form.append('reference_roles[]',referenceRoles[i]);
+  }
   return localRequest(engine,new Request(preview+'/api/local/'+(method==='GET'?'status':'generate'),{
     method,headers:{origin:preview,'x-posewear-local':'1'},body:method==='POST'?form:undefined}));
 };
@@ -133,8 +136,13 @@ try{
     POSEWEAR_COMFY_WORKFLOW:new URL('../docs/comfyui/multi-ref-qwen-edit-api.json',import.meta.url)});
   assert.equal((await request(qwenEngine,'POST',2)).status,502,'3-ref workflow should reject 2 references');
   const qwenRefs=[Buffer.from('person-reference'),Buffer.from('garment-reference'),Buffer.from('pose-reference')];
+  const qwenRoles=['person','garment','pose'];
+  const beforeRoleMismatch=events.length;
+  assert.equal((await request(qwenEngine,'POST',3,undefined,'1024x1536',qwenRefs,['garment','person','pose'])).status,422,
+    'Qwen workflow rejects semantically misordered references');
+  assert.equal(events.length,beforeRoleMismatch,'role mismatch must be rejected before uploading any image');
   const uploadStart=uploadedReferences.length;
-  const qwenImg=await request(qwenEngine,'POST',3,undefined,'1024x1536',qwenRefs);
+  const qwenImg=await request(qwenEngine,'POST',3,undefined,'1024x1536',qwenRefs,qwenRoles);
   assert.equal(qwenImg.status,200);
   assert.equal(submittedGraph['8'].inputs.prompt,'reference test');
   assert.equal(submittedGraph['10'].inputs.width,1024);
