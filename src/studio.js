@@ -3379,7 +3379,7 @@
       const currentAuto = compose();
       const current = $('#wbPrompt').value.trim();
       const base = W.dirty ? current : currentAuto;
-      $('#wbPrompt').value = [base, brief].filter(Boolean).join('\\n\\n').slice(0, 9000);
+      $('#wbPrompt').value = [base, brief].filter(Boolean).join('\n\n').slice(0, 9000);
       W.autoPrompt = currentAuto;
       W.dirty = true;
       saveDraft();
