@@ -52,12 +52,14 @@ Adapters must normalize source records without silently rewriting original IDs o
 - Create the isolated `v3.0-dev` branch.
 - Record architecture, compatibility boundaries, and data/licensing rules.
 
-### Phase 1 — Character profile bridge
-- Inspect the gallery's character roster schema and image hosting rules.
-- Implement a source-aware character-profile adapter in PoseWear.
-- Allow user-provided JSON import as a fallback, validate file size/schema, and preview records before saving.
-- Connect selected character profiles to the existing studio recipe and prompt builder.
-- Keep imported metadata local to the browser unless the user explicitly exports it.
+### Phase 1 — Character profile bridge (implementation started)
+- Inspected the source gallery's `CharacterCardItem` schema and `data/character-roster.json` shape.
+- Added `src/character-bridge.js`: a searchable, category-filtered local character library with JSON import, bounded fields, duplicate replacement, and local-only storage.
+- Supports the source's Chinese roster fields and common English aliases; known under-18 profiles are rejected.
+- Connects selected profile descriptions to the existing PoseWear prompt builder; no second generation pipeline is introduced.
+- Character identity and description are now persisted in `wbRecipes` exports/imports so saved recipes retain the selected character.
+- Added `tests/character-bridge-regressions.mjs` to the offline suite. CI execution still needs confirmation.
+- Image files are intentionally not copied or bundled; source image redistribution rights remain unverified.
 
 ### Phase 2 — Unified creative references
 - Normalize selected pose/depth/costume/portrait references into a shared recipe format.
