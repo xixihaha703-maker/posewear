@@ -56,6 +56,7 @@ Adapters must normalize source records without silently rewriting original IDs o
 - Inspected the source gallery's `CharacterCardItem` schema and `data/character-roster.json` shape.
 - Added `src/character-bridge.js`: a searchable, category-filtered local character library with JSON import preview/confirmation, bounded fields, duplicate replacement, export backup, deletion, and local-only storage.
 - Supports the source's Chinese roster fields and common English aliases; known under-18 profiles are rejected.
+- Extended normalized character identity with structured face shape/features, eyes, skin tone, body type, makeup, and distinguishing marks (Chinese and English aliases). These attributes are folded into the existing prompt brief, with per-field and total-length bounds; no image or biometric data is inferred or uploaded.
 - Added a reset action for the active profile and connected the profile identity/description to the existing PoseWear prompt builder; no second generation pipeline is introduced.
 - Character identity and description are persisted in `wbRecipes` exports/imports so saved recipes retain the selected character.
 - Added five-language UI translations and included the bridge in both the build fingerprint manifest and service-worker precache. A build regression would have caught this integration omission; it is now fixed.
