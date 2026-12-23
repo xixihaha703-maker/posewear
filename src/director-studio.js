@@ -21,9 +21,10 @@
   }
   function normalizeProject(raw) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    let shotBudget = 200;
     const scenes = (Array.isArray(raw.scenes) ? raw.scenes : []).slice(0, 50).map((scene, i) => {
-      if (!scene || typeof scene !== 'object') return null;
-      const shots = (Array.isArray(scene.shots) ? scene.shots : []).slice(0, 100).map(shot => {
+      if (!scene || typeof scene !== 'object' || shotBudget <= 0) return null;
+      const shots = (Array.isArray(scene.shots) ? scene.shots : []).slice(0, Math.min(100, shotBudget)).map(shot => {
         if (!shot || typeof shot !== 'object') return null;
         return {
           id: text(shot.id, 80) || id(), name: text(shot.name, 80) || '未命名镜头',
@@ -32,10 +33,12 @@
           notes: text(shot.notes, 1200),
         };
       }).filter(Boolean);
+      const normalizedShots = shots.length ? shots : [shotDefaults()];
+      shotBudget -= normalizedShots.length;
       return {
         id: text(scene.id, 80) || id(), name: text(scene.name, 80) || '场景 ' + String(i + 1).padStart(2, '0'),
         location: text(scene.location, 160), environment: text(scene.environment, 500),
-        shots: shots.length ? shots : [shotDefaults()],
+        shots: normalizedShots,
       };
     }).filter(Boolean);
     if (!scenes.length) scenes.push({ id: id(), name: '场景 01', location: '', environment: '', shots: [shotDefaults()] });
@@ -88,7 +91,8 @@
   };
   let projects = safeRead();
   if (!projects.length) projects = [createProject()];
-  let activeId = text(localStorage.getItem(ACTIVE), 80) || projects[0].id;
+  let activeId = projects[0].id;
+  try { activeId = text(localStorage.getItem(ACTIVE), 80) || activeId; } catch {}
   if (!projects.some(project => project.id === activeId)) activeId = projects[0].id;
   let activeSceneId = activeProject().scenes[0].id;
   let activeShotId = activeProject().scenes[0].shots[0].id;
