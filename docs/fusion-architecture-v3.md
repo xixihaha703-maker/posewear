@@ -1,0 +1,96 @@
+# PoseWear 3.0 Fusion Architecture
+
+Status: implementation branch `v3.0-dev` · architecture baseline
+
+## Product direction
+
+Evolve the existing PoseWear product into a professional visual-creation workspace by integrating selected capabilities and data structures from `anhao/ai-pose-gallery-zh`. This is an additive evolution, not a rewrite and not a replacement of the production branch.
+
+The existing PoseWear application remains the runtime shell: a static HTML/CSS/vanilla-JS application with a mature 12-collection catalog, floating generation tray, full studio, infinite canvas, generation history, provider adapters, and ComfyUI/local-engine support. The gallery source is a separate React 19 + TypeScript + Vite application with character cards, localized catalogs, a four-library composition workflow, and native ComfyUI nodes. These applications are not drop-in compatible.
+
+## Non-negotiable engineering constraints
+
+1. Keep `main` unchanged during development; all work lands on `v3.0-dev` first.
+2. Preserve existing localStorage keys and IndexedDB schemas. In particular, do not rename `wbCfg`, `wbSel`, `wbRecipes`, `wbCanvas`, or the `lk-studio` history database.
+3. Preserve the existing image-provider protocol and local-engine adapters. New reference types must use the same generation pipeline rather than create a second generator.
+4. Keep the current PoseWear static runtime/build/deploy pipeline. Do not introduce React/Vite into the root application as a prerequisite for the first integration milestone.
+5. Treat code and media licensing separately. MIT code licensing does not grant rights to redistribute images or datasets. Character-card image assets and source-specific datasets must remain source-linked or user-imported unless their individual redistribution terms are verified.
+6. Never import source API keys, secrets, personal browser data, or generated private assets.
+7. Maintain existing safety defaults and age-gated catalog behavior.
+
+## Capability mapping
+
+| Capability | Existing PoseWear | Gallery source | Fusion direction |
+|---|---|---|---|
+| Reference collections | 12 collections | character / pose / costume / portrait | Unified catalog metadata and consistent reference objects |
+| Character identity | prompt presets and saved recipes | 1,000 character cards / roster metadata | Character profile as a first-class reusable studio reference |
+| Pose / depth | pose and depth catalogs, angle matching | pose/depth picker and ComfyUI nodes | Reuse PoseWear pose/depth records; map gallery metadata where compatible |
+| Outfit / portrait | costume, anime, dynasty, portrait, hair | costume and portrait catalogs | Preserve existing collections; add source-aware import/selection |
+| Composition | infinite canvas, sticky art-direction notes, output node | three-in-one recipe composer | Make character profile + pose + outfit a reusable canvas recipe |
+| Image generation | shared provider pipeline and local ComfyUI | multi-provider React studio | Keep PoseWear generator as the sole generation runtime |
+| History | IndexedDB history | IndexedDB generation state | Keep PoseWear history schema; add recipe/source metadata only additively |
+| ComfyUI | local engine adapter and workflow support | native nodes and workflow templates | Integrate compatible node/workflow assets after dependency and license review |
+
+## Target information model
+
+A normalized reference should carry:
+- `id`: stable source-qualified identifier
+- `kind`: `character`, `pose`, `depth`, `costume`, `portrait`, `hair`, `scene`, or `other`
+- `source`: origin repository/catalog
+- `title` and optional localized labels
+- `previewUrl` and optional `originalUrl`
+- `promptZh` / `promptEn` when available
+- `license` / `attribution` / `redistribution` metadata
+- `selectedAngle` and source-specific metadata when relevant
+
+Adapters must normalize source records without silently rewriting original IDs or image URLs.
+
+## Delivery sequence
+
+### Phase 0 — Baseline and safe development lane
+- Confirm the fork, permissions, default branch, build system, and current project architecture.
+- Create the isolated `v3.0-dev` branch.
+- Record architecture, compatibility boundaries, and data/licensing rules.
+
+### Phase 1 — Character profile bridge
+- Inspect the gallery's character roster schema and image hosting rules.
+- Implement a source-aware character-profile adapter in PoseWear.
+- Allow user-provided JSON import as a fallback, validate file size/schema, and preview records before saving.
+- Connect selected character profiles to the existing studio recipe and prompt builder.
+- Keep imported metadata local to the browser unless the user explicitly exports it.
+
+### Phase 2 — Unified creative references
+- Normalize selected pose/depth/costume/portrait references into a shared recipe format.
+- Preserve angle selection, source attribution, and prompt language.
+- Reuse existing studio slots and canvas nodes.
+
+### Phase 3 — Director workspace
+- Refine infinite-canvas composition into a guided director workflow: character identity, pose, styling, scene/light, direction notes, output variants.
+- Add reusable project/shot recipes and compare iterations without changing existing history records.
+
+### Phase 4 — ComfyUI and model orchestration
+- Review gallery node code and workflow schemas.
+- Add compatible workflows/nodes as optional integrations.
+- Keep provider credentials local and never commit secrets.
+
+### Phase 5 — Quality, release, and deployment
+- Run offline regression first, then browser/provider-mocked tests.
+- Verify CSP, asset origins, responsive behavior, accessibility, and local-engine flows.
+- Publish a release candidate from the development branch only after review.
+
+## First implementation milestone acceptance criteria
+
+- Existing PoseWear startup, catalog navigation, floating tray, full studio, canvas, and history remain functional.
+- Character-profile metadata can be imported/previewed without fetching or redistributing restricted image files.
+- A selected profile can be added to an existing studio recipe and influences the generated prompt.
+- Import errors are actionable; malformed or oversized JSON is rejected safely.
+- No API key or user-uploaded image is persisted to the repository.
+- Regression results are recorded before any production deployment.
+
+## Current branch baseline
+
+- Base branch: `main`
+- Development branch: `v3.0-dev`
+- Runtime shell: Python build + static HTML/CSS/vanilla JS
+- Source gallery: React 19 + TypeScript + Vite
+- Production deployment is intentionally out of scope for this branch until explicit release validation.
