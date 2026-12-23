@@ -67,6 +67,7 @@
     panel.innerHTML =
       '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">' +
         '<b>角色档案库</b><span id="pwCharacterCount" class="mu"></span><span style="flex:1"></span>' +
+        '<button type="button" id="pwCharacterExportBtn" class="ghost sm">导出备份</button>' +
         '<button type="button" id="pwCharacterImportBtn" class="pri sm">导入 JSON</button>' +
         '<button type="button" id="pwCharacterClose" class="ghost sm">收起</button>' +
       '</div>' +
@@ -85,6 +86,18 @@
     });
     $('pwCharacterClose').addEventListener('click', () => { panel.hidden = true; });
     $('pwCharacterImportBtn').addEventListener('click', () => $('pwCharacterImportFile').click());
+    $('pwCharacterExportBtn').addEventListener('click', () => {
+      const items = read();
+      if (!items.length) return window.APP?.toast('角色档案库为空，暂时没有可导出的内容');
+      const blob = new Blob([JSON.stringify({ app: 'PoseWear', type: 'character-profiles', exportedAt: new Date().toISOString(), characters: items }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'posewear-character-profiles.json';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      window.APP?.toast('已导出 ' + items.length + ' 个角色档案');
+    });
     $('pwCharacterSearch').addEventListener('input', render);
     $('pwCharacterCategory').addEventListener('change', render);
     $('pwCharacterImportFile').addEventListener('change', async () => {
@@ -142,7 +155,8 @@
           '<div style="font-size:12px;margin-top:3px">' + esc(item.title || item.hair || '') + '</div>' +
           '<div style="font-size:11px;opacity:.72;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(item.brief || item.source) + '</div>' +
         '</div>' +
-        '<button type="button" class="pri sm" data-pw-char="' + esc(item.id) + '">用于创作</button>' +
+        '<div style="display:flex;gap:5px;flex-shrink:0"><button type="button" class="pri sm" data-pw-char="' + esc(item.id) + '">用于创作</button>' +
+        '<button type="button" class="ghost sm" data-pw-delete="' + esc(item.id) + '" aria-label="删除角色档案">删除</button></div>' +
       '</article>'
     ).join('') || '<p class="mu" style="font-size:12px">' + (items.length ? '没有匹配的角色，请调整搜索或分类。' : '还没有角色档案，点击「导入 JSON」添加角色资料。') + '</p>';
     list.querySelectorAll('[data-pw-char]').forEach(button => button.addEventListener('click', () => {
@@ -152,6 +166,13 @@
         window.PoseWearRecipes?.close();
         window.APP?.toast('已将「' + item.name + '」载入创作工作台');
       }
+    }));
+    list.querySelectorAll('[data-pw-delete]').forEach(button => button.addEventListener('click', () => {
+      const item = items.find(x => x.id === button.dataset.pwDelete);
+      if (!item || !window.confirm('确定删除角色档案「' + item.name + '」？')) return;
+      write(items.filter(x => x.id !== item.id));
+      render();
+      window.APP?.toast('已删除角色档案');
     }));
   }
 
