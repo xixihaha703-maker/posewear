@@ -89,8 +89,9 @@
   let projects = safeRead();
   if (!projects.length) projects = [createProject()];
   let activeId = text(localStorage.getItem(ACTIVE), 80) || projects[0].id;
-  let activeSceneId = projects[0].scenes[0].id;
-  let activeShotId = projects[0].scenes[0].shots[0].id;
+  if (!projects.some(project => project.id === activeId)) activeId = projects[0].id;
+  let activeSceneId = activeProject().scenes[0].id;
+  let activeShotId = activeProject().scenes[0].shots[0].id;
   let dirty = false;
   let saveTimer;
   const activeProject = () => projects.find(p => p.id === activeId) || projects[0];
