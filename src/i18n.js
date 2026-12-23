@@ -966,6 +966,8 @@
     "没有匹配的角色，请调整搜索或分类。": ["No matching characters. Adjust your search or category.","一致するキャラクターがありません。検索条件を変更してください。","Không tìm thấy nhân vật phù hợp. Hãy điều chỉnh tìm kiếm hoặc danh mục.","Eşleşen karakter yok. Aramanızı veya kategoriyi değiştirin."],
     "角色资料只保存在当前浏览器；不会自动上传到服务器。已知未满 18 岁的档案不会导入。": ["Profiles stay in this browser and are never uploaded automatically. Profiles known to be under 18 are excluded.","プロフィールはこのブラウザー内にのみ保存され、自動アップロードされません。18 歳未満と判明したプロフィールは除外されます。","Hồ sơ chỉ được lưu trong trình duyệt này và không tự động tải lên máy chủ. Hồ sơ được xác định dưới 18 tuổi sẽ bị loại.","Profiller yalnızca bu tarayıcıda saklanır ve otomatik yüklenmez. 18 yaşından küçük olduğu bilinen profiller içe aktarılmaz."],
     "已恢复默认人物设定": ["Default character restored","デフォルトの人物設定に戻しました","Đã khôi phục nhân vật mặc định","Varsayılan karakter geri yüklendi"],
+    "当前使用：": ["Active: ","使用中：","Đang dùng: ","Etkin: "],
+    "当前使用：默认人物": ["Active: Default character","使用中：デフォルトの人物","Đang dùng: nhân vật mặc định","Etkin: Varsayılan karakter"],
     "已导出 ": ["Exported ","書き出しました：","Đã xuất ","Dışa aktarıldı: "],
   };
 
