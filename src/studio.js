@@ -3349,6 +3349,18 @@
       updateStart();
       return true;
     },
+    clearCharacterProfile() {
+      W.char = 'asia';
+      W.charTxt = '';
+      SV('wbChar', W.char);
+      SV('wbCharTxt', '');
+      autoMode = false;
+      reprompt(true);
+      saveDraft();
+      render();
+      updateStart();
+      return true;
+    },
     async show() {
       try {
         await init();
