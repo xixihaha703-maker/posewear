@@ -3182,6 +3182,8 @@
     return {
       mode: W.mode,
       personMode: W.personMode,
+      char: W.char,
+      charTxt: W.charTxt,
       style: W.style,
       shot: W.shot,
       ar: $('#wbAR').value,
@@ -3223,6 +3225,10 @@
     autoMode = false;
     W.mode = recipe.mode === 'tryon' ? 'tryon' : 'gen';
     W.personMode = recipe.personMode === 'group' ? 'group' : 'same';
+    W.char = CHARS.some(c => c[0] === recipe.char) ? recipe.char : 'asia';
+    W.charTxt = typeof recipe.charTxt === 'string' ? recipe.charTxt.slice(0, 2800) : '';
+    SV('wbChar', W.char);
+    SV('wbCharTxt', W.charTxt);
     W.style = STYLES.some(s => s[0] === recipe.style) ? recipe.style : 'keep';
     W.shot = Object.hasOwn(SHOTS, recipe.shot) ? recipe.shot : 'auto';
     W.pl = recipe.pl === 'zh' ? 'zh' : 'en';
