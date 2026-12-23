@@ -79,7 +79,15 @@
     ].filter(Boolean);
     return lines.join('\n').slice(0, 6000);
   }
-  window.PoseWearDirector = { createProject, normalizeProject, composeShotPrompt };
+  function moveShot(scene, shotId, offset) {
+    if (!scene || !Array.isArray(scene.shots) || (offset !== -1 && offset !== 1)) return false;
+    const index = scene.shots.findIndex(shot => shot.id === shotId);
+    const next = index + offset;
+    if (index < 0 || next < 0 || next >= scene.shots.length) return false;
+    [scene.shots[index], scene.shots[next]] = [scene.shots[next], scene.shots[index]];
+    return true;
+  }
+  window.PoseWearDirector = { createProject, normalizeProject, composeShotPrompt, moveShot };
 
   const root = document.getElementById('directorStudio');
   if (!root) return;
@@ -138,6 +146,66 @@
     });
     select.value = activeId;
   }
+  function renderStoryboard() {
+    const board = $('#dsStoryboard');
+    board.replaceChildren();
+    const project = activeProject();
+    let total = 0;
+    project.scenes.forEach((scene, sceneIndex) => {
+      const group = document.createElement('section');
+      group.className = 'ds-story-group';
+      const heading = document.createElement('div');
+      heading.className = 'ds-story-group-head';
+      const name = document.createElement('b');
+      name.textContent = String(sceneIndex + 1).padStart(2, '0') + ' / ' + scene.name;
+      const detail = document.createElement('small');
+      detail.textContent = scene.shots.length + ' 镜头' + (scene.location ? ' · ' + scene.location : '');
+      heading.append(name, detail);
+      const strip = document.createElement('div');
+      strip.className = 'ds-story-strip';
+      strip.setAttribute('role', 'list');
+      scene.shots.forEach((shot, shotIndex) => {
+        total += 1;
+        const active = scene.id === activeSceneId && shot.id === activeShotId;
+        const card = document.createElement('article');
+        card.className = 'ds-story-card' + (active ? ' is-active' : '');
+        card.setAttribute('role', 'listitem');
+        const select = makeButton('', 'ds-story-select', {
+          'data-scene-id': scene.id, 'data-story-shot': shot.id, 'aria-pressed': String(active),
+        });
+        const number = document.createElement('span');
+        number.className = 'ds-story-number';
+        number.textContent = 'SCENE ' + String(sceneIndex + 1).padStart(2, '0') + ' / SHOT ' + String(shotIndex + 1).padStart(2, '0');
+        const title = document.createElement('strong');
+        title.textContent = shot.name;
+        const meta = document.createElement('span');
+        meta.className = 'ds-story-meta';
+        meta.textContent = [shot.size, shot.angle, shot.lens].filter(Boolean).join(' · ');
+        const description = document.createElement('span');
+        description.className = 'ds-story-description';
+        description.textContent = [shot.pose, shot.action].filter(Boolean).join(' / ') || '待补充姿势、动作与情绪';
+        select.append(number, title, meta, description);
+        const actions = document.createElement('div');
+        actions.className = 'ds-story-actions';
+        const earlier = makeButton('←', 'ds-story-move', {
+          'data-scene-id': scene.id, 'data-story-shot': shot.id, 'data-story-move': '-1',
+          'aria-label': '镜头前移', title: '向前移动镜头',
+        });
+        const later = makeButton('→', 'ds-story-move', {
+          'data-scene-id': scene.id, 'data-story-shot': shot.id, 'data-story-move': '1',
+          'aria-label': '镜头后移', title: '向后移动镜头',
+        });
+        earlier.disabled = shotIndex === 0;
+        later.disabled = shotIndex === scene.shots.length - 1;
+        actions.append(earlier, later);
+        card.append(select, actions);
+        strip.append(card);
+      });
+      group.append(heading, strip);
+      board.append(group);
+    });
+    $('#dsBoardSummary').textContent = project.scenes.length + ' 个场景 · ' + total + ' 个镜头';
+  }
   function renderLists() {
     const sceneList = $('#dsSceneList'), shotList = $('#dsShotList');
     sceneList.replaceChildren(); shotList.replaceChildren();
@@ -153,6 +221,7 @@
     });
     $('#dsSceneCount').textContent = activeProject().scenes.length + ' 个场景';
     $('#dsShotCount').textContent = activeProject().scenes.reduce((n, s) => n + s.shots.length, 0) + ' 个镜头';
+    renderStoryboard();
   }
   function renderEditor() {
     const p = activeProject(), scene = activeScene(), shot = activeShot();
@@ -282,6 +351,25 @@
   $('#dsSceneList').addEventListener('click', event => {
     const btn = event.target.closest('[data-scene-id]'); if (!btn) return;
     activeSceneId = btn.dataset.sceneId; activeShotId = activeScene().shots[0].id; renderEditor();
+  });
+  $('#dsStoryboard').addEventListener('click', event => {
+    const move = event.target.closest('[data-story-move]');
+    if (move) {
+      const scene = activeProject().scenes.find(item => item.id === move.dataset.sceneId);
+      if (!scene) return;
+      activeSceneId = scene.id;
+      activeShotId = move.dataset.storyShot;
+      if (moveShot(scene, activeShotId, Number(move.dataset.storyMove))) {
+        scheduleSave();
+        renderEditor();
+      }
+      return;
+    }
+    const select = event.target.closest('[data-story-shot]');
+    if (!select) return;
+    activeSceneId = select.dataset.sceneId;
+    activeShotId = select.dataset.storyShot;
+    renderEditor();
   });
   $('#dsShotList').addEventListener('click', event => {
     const btn = event.target.closest('[data-shot-id]'); if (!btn) return;

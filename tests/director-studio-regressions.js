@@ -13,6 +13,13 @@ const created = director.createProject('春季时装企划');
 assert.equal(created.name, '春季时装企划');
 assert.equal(created.scenes.length, 1);
 assert.equal(created.scenes[0].shots.length, 1);
+const orderScene = { shots: [{ id: 'a' }, { id: 'b' }, { id: 'c' }] };
+assert.equal(director.moveShot(orderScene, 'b', -1), true);
+assert.deepEqual(orderScene.shots.map(shot => shot.id), ['b', 'a', 'c']);
+assert.equal(director.moveShot(orderScene, 'b', -1), false);
+assert.equal(director.moveShot(orderScene, 'c', 1), false);
+assert.equal(director.moveShot(orderScene, 'missing', 1), false);
+assert.equal(director.moveShot(orderScene, 'a', 0), false);
 
 const project = director.normalizeProject({
   name: '品牌春夏大片',
@@ -74,6 +81,10 @@ const build = fs.readFileSync(path.join(__dirname, '..', 'post.py'), 'utf8');
 const sw = fs.readFileSync(path.join(__dirname, '..', 'src', 'sw.js'), 'utf8');
 const studio = fs.readFileSync(path.join(__dirname, '..', 'src', 'studio.js'), 'utf8');
 assert.match(html, /id="wbDirectorOpen"/);
+assert.match(html, /id="dsStoryboard"/);
+assert.match(html, /id="dsBoardSummary"/);
+assert.ok(source.includes("function renderStoryboard()"));
+assert.ok(source.includes("data-story-move"));
 assert.match(html, /id="directorStudio"/);
 assert.match(html, /id="dsCharacterProfile"/);
 assert.match(html, /id="dsLoadCharacterProfile"/);

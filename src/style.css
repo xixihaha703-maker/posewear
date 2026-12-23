@@ -9258,3 +9258,25 @@ a.hlb-ref:hover {
 .ds-profile-load{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-top:8px}
 .ds-profile-load select{font-size:10px;padding:7px 26px 7px 8px}
 .ds-profile-load button{font-size:10px;padding:6px 10px}
+
+/* Director Studio — visual storyboard timeline */
+.ds-storyboard-card{padding:13px 14px;min-width:0}
+.ds-board-summary{font-size:10px;color:var(--tx2);white-space:nowrap}
+.ds-storyboard{display:flex;flex-direction:column;gap:12px;min-width:0}
+.ds-story-group{min-width:0}
+.ds-story-group-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:7px}
+.ds-story-group-head b{font-size:11px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ds-story-group-head small{font-size:9px;color:var(--mu);white-space:nowrap}
+.ds-story-strip{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin}
+.ds-story-card{display:flex;flex-direction:column;flex:0 0 190px;min-width:0;min-height:142px;border:1px solid var(--line2);border-radius:11px;background:var(--bg2);overflow:hidden;transition:border-color .16s,box-shadow .16s}
+.ds-story-card.is-active{border-color:var(--ac);box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 12%,transparent)}
+.ds-story-select{display:flex;flex:1;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:5px;width:100%;padding:11px 11px 8px;border-radius:0;background:transparent;text-align:left;white-space:normal}
+.ds-story-select:hover{background:var(--sf)}
+.ds-story-number{font-size:8px;letter-spacing:.09em;font-weight:800;color:var(--mu)}
+.ds-story-select strong{font-size:12px;line-height:1.35;max-width:100%;overflow-wrap:anywhere}
+.ds-story-meta{font-size:9px;color:var(--tx2);line-height:1.4}
+.ds-story-description{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:28px;font-size:9px;line-height:1.5;color:var(--mu)}
+.ds-story-actions{display:flex;justify-content:flex-end;gap:3px;padding:0 7px 7px}
+.ds-story-move{width:25px;height:24px;padding:0;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--tx2);font-size:13px}
+.ds-story-move:disabled{opacity:.25}
+@media(max-width:700px){.ds-storyboard-card{padding:11px}.ds-story-card{flex-basis:168px;min-height:136px}.ds-board-summary{font-size:9px}}
