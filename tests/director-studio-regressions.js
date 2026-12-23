@@ -63,6 +63,8 @@ assert.equal(sanitized.name.length, 80);
 assert.equal(sanitized.brief.length, 1600);
 assert.equal(sanitized.scenes.length, 50);
 assert.equal(sanitized.scenes[0].shots.length, 100);
+assert.ok(sanitized.scenes.reduce((count, scene) => count + scene.shots.length, 0) <= 200,
+  'total project shots are capped to bound local storage usage');
 assert.equal(sanitized.scenes[0].shots[0].notes.length, 1200);
 assert.ok(director.normalizeProject(null) === null);
 assert.ok(director.normalizeProject([]) === null);
