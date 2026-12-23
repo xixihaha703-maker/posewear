@@ -41,6 +41,36 @@ assert.match(profile.brief, /针织上衣/);
 assert.match(profile.brief, /配色：米白、焦糖棕/);
 assert.equal(profile.source, '用户导入');
 
+const visual = bridge.normalize({
+  姓名: '视觉档案角色', 年龄: 26,
+  五官特征: '鹅蛋脸，清晰下颌线',
+  眼睛: '深棕色杏眼',
+  肤色: '自然中性肤色',
+  体型: '匀称修长',
+  妆容: '低饱和自然妆',
+  标志特征: '左侧眉尾一颗小痣',
+}, 8);
+assert.equal(visual.face, '鹅蛋脸，清晰下颌线');
+assert.equal(visual.eyes, '深棕色杏眼');
+assert.equal(visual.skin, '自然中性肤色');
+assert.equal(visual.body, '匀称修长');
+assert.equal(visual.makeup, '低饱和自然妆');
+assert.equal(visual.marks, '左侧眉尾一颗小痣');
+for (const detail of ['五官与脸型：', '眼部特征：', '肤色：', '体型与身材：', '妆容：', '识别特征：']) {
+  assert.ok(visual.brief.includes(detail), 'prompt brief includes ' + detail);
+}
+const englishVisual = bridge.normalize({
+  name: 'English profile', age: 29, faceFeatures: 'oval face',
+  eyeFeatures: 'dark almond eyes', skinTone: 'warm beige',
+  bodyType: 'athletic', makeup: 'natural', distinguishingFeatures: 'small cheek mole',
+}, 9);
+assert.match(englishVisual.brief, /oval face/);
+assert.match(englishVisual.brief, /dark almond eyes/);
+assert.match(englishVisual.brief, /small cheek mole/);
+assert.ok(bridge.normalize({
+  姓名: '边界长度', 年龄: 25, 五官特征: 'x'.repeat(900),
+}, 10).face.length <= 500, 'visual identity fields are individually bounded');
+
 assert.equal(bridge.normalize({ 姓名: '未成年角色', 年龄: '17' }, 1), null,
   'known under-18 profiles are excluded');
 assert.equal(bridge.normalize({ 姓名: '数字年龄未成年角色', 年龄: 17 }, 1), null,
