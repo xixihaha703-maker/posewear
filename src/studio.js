@@ -3312,6 +3312,30 @@
 
   window.WB = {
     copyStudioBrief,
+    setCharacterProfile(profile) {
+      if (!profile || typeof profile !== 'object') return false;
+      if (W.persons.length) {
+        toast('请先移除已选人物照片，再载入角色档案');
+        return false;
+      }
+      const name = String(profile.name || '').trim().slice(0, 80);
+      const brief = String(profile.brief || profile.title || '').trim().slice(0, 2600);
+      if (!name || !brief) {
+        toast('该角色档案缺少可用的人物描述');
+        return false;
+      }
+      W.char = 'custom';
+      W.charTxt = [name, brief].filter(Boolean).join('：').slice(0, 2800);
+      SV('wbChar', W.char);
+      SV('wbCharTxt', W.charTxt);
+      W.mode = 'gen';
+      autoMode = false;
+      reprompt(true);
+      saveDraft();
+      render();
+      updateStart();
+      return true;
+    },
     async show() {
       try {
         await init();
