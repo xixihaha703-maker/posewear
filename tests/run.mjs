@@ -9,6 +9,7 @@ const offlineSuites = [
   'character-bridge-regressions.mjs',
   'clear-canvas-regressions.js',
   'creative-update-regressions.js',
+  'director-studio-regressions.js',
   'gallery-regressions.js',
   'generation-plan-regressions.js',
   'image-queue-regressions.js',
