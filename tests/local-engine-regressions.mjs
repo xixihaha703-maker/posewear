@@ -21,7 +21,9 @@ const server=http.createServer(async(req,res)=>{
     if(req.url==='/upload/image'){
       const file=form.get('image');
       uploadedReferences.push(Buffer.from(await file.arrayBuffer()));
-      return json({name:'loaded-'+uploadedReferences.length+'.jpg',subfolder:'input-folder'});
+      const index=Number(file.name.match(/-(\d+)\.jpg$/)?.[1]);
+      assert.ok(index>=1,'ComfyUI upload filename includes its reference slot');
+      return json({name:'loaded-'+index+'.jpg',subfolder:'input-folder'});
     }
     assert.equal(form.get('prompt'),'reference test');
     for (const file of form.getAll('image[]'))assert.deepEqual(Buffer.from(await file.arrayBuffer()),bytes);
