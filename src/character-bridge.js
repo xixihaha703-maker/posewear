@@ -28,8 +28,20 @@
     const tags = Array.isArray(item.标签)
       ? item.标签.map(x => safeText(x, 40)).filter(Boolean).slice(0, 12).join('、')
       : Array.isArray(item.tags) ? item.tags.map(x => safeText(x, 40)).filter(Boolean).slice(0, 12).join('、') : '';
+    const face = safeText(item.五官特征 || item.面部特征 || item.faceFeatures || item.facialFeatures, 500);
+    const eyes = safeText(item.眼睛 || item.眼部特征 || item.eyes || item.eyeFeatures, 240);
+    const skin = safeText(item.肤色 || item.skinTone, 160);
+    const body = safeText(item.体型 || item.身材特征 || item.bodyType || item.bodyFeatures, 240);
+    const makeup = safeText(item.妆容 || item.makeup, 240);
+    const marks = safeText(item.标志特征 || item.识别特征 || item.distinguishingFeatures || item.signatureFeatures, 360);
     const details = [
       safeText(item.外貌描述 || item.appearance, 1200),
+      face ? '五官与脸型：' + face : '',
+      eyes ? '眼部特征：' + eyes : '',
+      skin ? '肤色：' + skin : '',
+      body ? '体型与身材：' + body : '',
+      makeup ? '妆容：' + makeup : '',
+      marks ? '识别特征：' + marks : '',
       safeText(item.发型 || item.hair, 300),
       safeText(item.穿搭摘要 || item.outfitSummary, 800),
       clothing,
@@ -47,6 +59,12 @@
       age,
       height: safeText(item.身高 || item.height, 20),
       hair: safeText(item.发型 || item.hair, 300),
+      face,
+      eyes,
+      skin,
+      body,
+      makeup,
+      marks,
       tags,
       brief: details.join('。').slice(0, 2600),
       source: safeText(item.来源 || item.source, 160) || '用户导入',
