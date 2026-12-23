@@ -20,6 +20,8 @@
 | [`depth-controlnet-api.json`](comfyui/depth-controlnet-api.json) | 1 张 | 搭配衣姿**深度姿势库**使用 ControlNet Depth 控图，核显或中小显存也更稳。 |
 | [`multi-ref-qwen-edit-api.json`](comfyui/multi-ref-qwen-edit-api.json) | 3 张 | 人物 + 服装 + 姿势三图联动，基于 ComfyUI 原生 `TextEncodeQwenImageEditPlus`（Qwen-Image-Edit 2509 / 2511）。 |
 
+**Qwen 三图工作流的素材顺序与数量：** 工作台按「人物 → 服装 → 姿势 → 表情 → 其他素材」上传参考图。该模板严格要求恰好 3 张，因此请分别选择 1 张人物、1 张服装、1 张姿势，不要同时加入表情或其他参考素材；否则工作流会在上传前因参考图数量不匹配而拒绝请求。Qwen 的三个输入槽依次接收这三张图，不会自动推断或交换素材角色。若需多张人物/服装细节图，请改用支持相应数量的自定义工作流。
+
 若要使用上述模板或自己的多图工作流，请替换模板中的模型文件名（或按下表在 ComfyUI 中设置节点标题并导出 API JSON），再重新启动 PoseWear：
 
 ```sh
