@@ -449,6 +449,12 @@
             : `Subject: ${(state.char === 'custom' ? state.charTxt : ch[2]) || ch[2] || 'an adult model'}. Always an adult with adult proportions.`
         );
       }
+      const splitSeries = state.bm === 'each' && state.poses.length > ps.length;
+      if (splitSeries) {
+        lines.push(en
+          ? 'Series continuity lock: every output in this batch must depict the same adult person and the same styling. Keep facial identity, age appearance, skin tone, body proportions, hairstyle, outfit, accessories, color palette and scene lighting consistent. Change only the pose and the camera framing required by the current shot. Never swap the person, redesign the outfit or combine separate shots into a collage.'
+          : '系列连续性锁定：本批次每张成图都必须是同一位成年人物、同一套造型的不同镜头。严格统一面部身份、年龄感、肤色、身材比例、发型、服装、配饰、整体配色与场景光线；只根据当前镜头要求改变姿势、景别和机位。禁止换人、换脸、换装，也不要把多个镜头拼成拼图。');
+      }
       if (G) {
         const garmentText = garmentItems.length
           ? ': ' + garmentItems.map(x => x.en.replace(/^[^,]*outfit,\s*/, '')).join('; ')
@@ -483,6 +489,12 @@
             ? `人物：照片中的${P > 1 ? '同一位人物' : '人'}。严格保留其面部、身份特征、${hasHairRef ? '' : '发型、'}肤色与身材比例，必须一眼认出是同一位成年人。`
             : `人物：${(state.char === 'custom' ? state.charTxt : ch[3]) || ch[3] || '一位成年模特'}。始终为成年人比例。`
         );
+      }
+      const splitSeries = state.bm === 'each' && state.poses.length > ps.length;
+      if (splitSeries) {
+        lines.push(en
+          ? 'Series continuity lock: every output in this batch must depict the same adult person and the same styling. Keep facial identity, age appearance, skin tone, body proportions, hairstyle, outfit, accessories, color palette and scene lighting consistent. Change only the pose and the camera framing required by the current shot. Never swap the person, redesign the outfit or combine separate shots into a collage.'
+          : '系列连续性锁定：本批次每张成图都必须是同一位成年人物、同一套造型的不同镜头。严格统一面部身份、年龄感、肤色、身材比例、发型、服装、配饰、整体配色与场景光线；只根据当前镜头要求改变姿势、景别和机位。禁止换人、换脸、换装，也不要把多个镜头拼成拼图。');
       }
       if (G) {
         const garmentText = garmentItems.length
