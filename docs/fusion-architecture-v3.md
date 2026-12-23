@@ -71,10 +71,14 @@ Adapters must normalize source records without silently rewriting original IDs o
 - Reuse existing studio slots and canvas nodes.
 
 ### Phase 3 — Director workspace
-- Refine infinite-canvas composition into a guided director workflow: character identity, pose, styling, scene/light, direction notes, output variants.
-- Added a series-continuity lock to split multi-pose batches: each shot repeats explicit identity, age appearance, skin tone, proportions, hairstyle, outfit, accessories, palette and lighting constraints while allowing only the active pose and camera framing to vary.
-- Added a browser regression assertion that split paired-pose shots include the continuity lock; the complete Playwright run remains pending until the project runtime is available.
-- Add reusable project/shot recipes and compare iterations without changing existing history records.
+- Added a dedicated `Director Studio` modal and client module, opened from the reference-canvas header without replacing the existing infinite canvas.
+- Added local-first project management with multiple projects, scenes and shot lists; project/scene/shot CRUD; duplicate-shot workflow; autosave; JSON import/export; and bounded project storage (20 projects, 50 scenes and 200 shots per project).
+- Added shot direction fields for shot size, camera angle, focal-length language, pose, action/emotion and director notes.
+- Added a project-level continuity bible for character identity, outfit/accessories, palette and lighting. The active shot brief combines the project, continuity bible, scene and shot specifications into a bounded prompt.
+- Connected `WB.applyDirectorShot()` so a director shot brief is appended to the current generation prompt, preserving existing user edits and refusing changes while a generation batch is running.
+- Added responsive desktop/mobile styling and included the module in the fingerprinted client assets and service-worker precache list.
+- Added offline regression coverage for project normalization, shot-prompt composition, input bounds, HTML integration, script order and build asset registration. Static syntax and helper-level checks have passed; a full Playwright browser run and production build are still pending.
+- Existing infinite-canvas notes, generation history and recipes remain separate; Director Studio does not overwrite them.
 
 ### Phase 4 — ComfyUI and model orchestration
 - Reviewed the source gallery's ComfyUI node/workflow assets and PoseWear's existing local-engine adapter.
