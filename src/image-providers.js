@@ -247,7 +247,7 @@ self.PoseWearImageProviders = (() => {
   }
 
   async function generateLocal(job) {
-    const { images, prompt, ratio, checkpoint, signal } = job;
+    const { images, imageRoles = [], prompt, ratio, checkpoint, signal } = job;
     const form = new FormData();
     form.set('prompt', prompt);
     if (checkpoint) form.set('checkpoint', checkpoint);
@@ -257,7 +257,10 @@ self.PoseWearImageProviders = (() => {
       const pixels = n => Math.round(n * unit / 8) * 8;
       form.set('size', pixels(width) + 'x' + pixels(height));
     }
-    images.forEach((image, i) => form.append('image[]', image, 'reference-' + (i + 1) + '.jpg'));
+    images.forEach((image, i) => {
+      form.append('image[]', image, 'reference-' + (i + 1) + '.jpg');
+      if (imageRoles[i]) form.append('reference_roles[]', imageRoles[i]);
+    });
     const reply = await fetch('/api/local/generate', { method: 'POST', headers: { 'x-posewear-local': '1' }, body: form, signal });
     if (!reply.ok) throw Error(await reply.text());
     return { blob: await reply.blob() };
