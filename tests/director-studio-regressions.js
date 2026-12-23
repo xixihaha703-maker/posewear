@@ -1,0 +1,80 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'director-studio.js'), 'utf8');
+const sandbox = { window: {}, document: { getElementById: () => null } };
+vm.runInNewContext(source, sandbox);
+const director = sandbox.window.PoseWearDirector;
+assert.ok(director, 'Director Studio exposes its project model helpers');
+
+const created = director.createProject('春季时装企划');
+assert.equal(created.name, '春季时装企划');
+assert.equal(created.scenes.length, 1);
+assert.equal(created.scenes[0].shots.length, 1);
+
+const project = director.normalizeProject({
+  name: '品牌春夏大片',
+  brief: '克制、现代、具有电影感的春夏时装叙事',
+  character: {
+    name: '林清禾',
+    identity: '鹅蛋脸、深棕杏眼、自然中性肤色、固定中长发',
+    outfit: '炭灰色长外套、奶油白针织、黑色短靴',
+    palette: '炭灰、奶油白、酒红',
+    lighting: '阴天柔光，左后方轮廓光',
+  },
+  scenes: [{
+    name: '城市街角',
+    location: '东京代官山',
+    environment: '雨后石板路，极简建筑立面，柔和反射',
+    shots: [{
+      name: '主视觉全身',
+      size: '全身',
+      angle: '三分之四侧面',
+      lens: '85mm 人像',
+      pose: '人物自然站立，身体微侧，重心落在后腿',
+      action: '目光越过镜头，情绪克制而坚定',
+      notes: '人物位于画面右侧三分线，左侧保留标题留白',
+    }],
+  }],
+});
+assert.equal(project.version, 1);
+assert.equal(project.scenes[0].shots[0].size, '全身');
+assert.equal(project.character.name, '林清禾');
+const scene = project.scenes[0], shot = scene.shots[0];
+const prompt = director.composeShotPrompt(project, scene, shot);
+for (const phrase of [
+  '品牌春夏大片', '林清禾', '鹅蛋脸、深棕杏眼', '炭灰色长外套',
+  '炭灰、奶油白、酒红', '东京代官山', '85mm 人像',
+  '人物自然站立', '画面右侧三分线', '连续性要求',
+]) assert.ok(prompt.includes(phrase), 'director shot prompt includes ' + phrase);
+assert.ok(prompt.length <= 6000, 'shot prompt remains bounded');
+
+const sanitized = director.normalizeProject({
+  name: 'x'.repeat(200),
+  brief: 'b'.repeat(3000),
+  scenes: Array.from({ length: 60 }, (_, i) => ({
+    name: '场景' + i,
+    shots: Array.from({ length: 110 }, (_, j) => ({ name: '镜头' + j, notes: 'n'.repeat(2000) })),
+  })),
+});
+assert.equal(sanitized.name.length, 80);
+assert.equal(sanitized.brief.length, 1600);
+assert.equal(sanitized.scenes.length, 50);
+assert.equal(sanitized.scenes[0].shots.length, 100);
+assert.equal(sanitized.scenes[0].shots[0].notes.length, 1200);
+assert.ok(director.normalizeProject(null) === null);
+assert.ok(director.normalizeProject([]) === null);
+
+const html = fs.readFileSync(path.join(__dirname, '..', 'src', 'index.html'), 'utf8');
+const build = fs.readFileSync(path.join(__dirname, '..', 'post.py'), 'utf8');
+const studio = fs.readFileSync(path.join(__dirname, '..', 'src', 'studio.js'), 'utf8');
+assert.match(html, /id="wbDirectorOpen"/);
+assert.match(html, /id="directorStudio"/);
+assert.match(html, /src="director-studio\.js"/);
+assert.ok(html.indexOf('src="studio.js"') < html.indexOf('src="director-studio.js"'),
+  'Director Studio loads after the generation workbench');
+assert.match(build, /'director-studio\.js'/, 'build fingerprints and precaches the Director Studio module');
+assert.match(studio, /applyDirectorShot\(directorPrompt\)/);
+console.log('Director Studio regressions passed');
