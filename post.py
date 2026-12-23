@@ -26,6 +26,7 @@ CLIENT_FILES = [
     'image-providers.js',
     'board-export.js',
     'recipes.js',
+    'character-bridge.js',
     'canvas.js',
     'studio-styles.webp',
     'studio.js',
