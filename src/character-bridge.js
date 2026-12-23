@@ -67,6 +67,7 @@
     panel.innerHTML =
       '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">' +
         '<b>角色档案库</b><span id="pwCharacterCount" class="mu"></span><span style="flex:1"></span>' +
+        '<button type="button" id="pwCharacterClearBtn" class="ghost sm">清除当前角色</button>' +
         '<button type="button" id="pwCharacterExportBtn" class="ghost sm">导出备份</button>' +
         '<button type="button" id="pwCharacterImportBtn" class="pri sm">导入 JSON</button>' +
         '<button type="button" id="pwCharacterClose" class="ghost sm">收起</button>' +
@@ -85,6 +86,11 @@
       if (!panel.hidden) render();
     });
     $('pwCharacterClose').addEventListener('click', () => { panel.hidden = true; });
+    $('pwCharacterClearBtn').addEventListener('click', () => {
+      if (!window.WB?.clearCharacterProfile) return;
+      window.WB.clearCharacterProfile();
+      window.APP?.toast('已恢复默认人物设定');
+    });
     $('pwCharacterImportBtn').addEventListener('click', () => $('pwCharacterImportFile').click());
     $('pwCharacterExportBtn').addEventListener('click', () => {
       const items = read();
